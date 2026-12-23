@@ -1,35 +1,34 @@
 @import "tailwindcss";
 
 /* --------------------------------------------------------------------------
- * CareGesture Design System Tokens (Warm Family-Friendly Light & Dark Themes)
- * Soft linen neutrals, reassuring sage green, and gentle terracotta accents.
- * WCAG AA+ contrast preserved across every surface and status chip.
+ * CareGesture Design System Tokens (Soft Light Blue Light & Dark Themes)
+ * Calm sky-blue tinted surfaces with WCAG AA+ readable contrast.
  * -------------------------------------------------------------------------- */
 :root {
   color-scheme: light;
 
-  /* Fresh light leafy green surfaces (no stark all-white glare) */
-  --bg-page: #d5e9d6;
-  --bg-surface: #eff7ef;
-  --bg-subtle: #dfeedf;
-  --bg-elevated: #f3faf3;
-  --border-default: #b2cfb4;
-  --border-strong: #8cb28f;
+  /* Fresh light blue surfaces (no stark all-white glare) */
+  --bg-page: #d6e8f7;
+  --bg-surface: #eff6fc;
+  --bg-subtle: #dfebf6;
+  --bg-elevated: #f3f8fd;
+  --border-default: #b0cde6;
+  --border-strong: #86b0d6;
 
-  /* Warm readable dark-forest typography (WCAG AA+ > 11:1) */
-  --text-primary: #1c2e21;
-  --text-secondary: #39523f;
-  --text-muted: #4b6651;
+  /* Calm navy-slate typography (WCAG AA+ > 11:1) */
+  --text-primary: #172b3a;
+  --text-secondary: #355066;
+  --text-muted: #4a657c;
   --text-inverse: #ffffff;
 
-  /* Brand (leafy sage green & warm family terracotta) */
-  --brand-primary: #2e6b4a;
-  --brand-primary-hover: #24563b;
+  /* Brand (calm medical sky blue & soft ocean teal) */
+  --brand-primary: #1d5e91;
+  --brand-primary-hover: #164a73;
   --brand-primary-fg: #ffffff;
-  --brand-secondary: #b3663e;
-  --brand-tint: #dcecdf;
-  --brand-tint-strong: #c8e1cc;
-  --focus-ring: #2e6b4a;
+  --brand-secondary: #2e7488;
+  --brand-tint: #dcebf7;
+  --brand-tint-strong: #c6dff2;
+  --focus-ring: #1d5e91;
 
   /* Status tokens (always paired with icon + text) */
   --status-pending-fg: #8c5500;
@@ -48,38 +47,38 @@
   --status-neutral-bg: #f1ece5;
   --status-neutral-border: #aba093;
 
-  /* Soft warm shadows */
-  --shadow-card: 0 3px 12px rgba(68, 52, 36, 0.06), 0 1px 2px rgba(68, 52, 36, 0.04);
-  --shadow-elevated: 0 12px 30px rgba(68, 52, 36, 0.14), 0 2px 6px rgba(68, 52, 36, 0.06);
+  /* Soft cool shadows */
+  --shadow-card: 0 3px 12px rgba(23, 43, 58, 0.07), 0 1px 2px rgba(23, 43, 58, 0.04);
+  --shadow-elevated: 0 12px 30px rgba(23, 43, 58, 0.14), 0 2px 6px rgba(23, 43, 58, 0.06);
 
-  /* Camera stage (warm deep forest-slate) */
-  --camera-bg: #24332e;
-  --camera-fg: #f4efe7;
-  --camera-grid: rgba(162, 212, 189, 0.18);
+  /* Camera stage (deep calm blue-slate) */
+  --camera-bg: #1d3040;
+  --camera-fg: #eef5fb;
+  --camera-grid: rgba(134, 189, 232, 0.22);
 }
 
 [data-theme="dark"] {
   color-scheme: dark;
 
-  --bg-page: #121a14;
-  --bg-surface: #1b261e;
-  --bg-subtle: #243227;
-  --bg-elevated: #212e24;
-  --border-default: #334738;
-  --border-strong: #4a6651;
+  --bg-page: #0f1821;
+  --bg-surface: #182532;
+  --bg-subtle: #213242;
+  --bg-elevated: #1e2d3c;
+  --border-default: #30465c;
+  --border-strong: #466480;
 
-  --text-primary: #f7f2eb;
-  --text-secondary: #cfc4b6;
-  --text-muted: #b0a393;
-  --text-inverse: #1b1713;
+  --text-primary: #edf4fa;
+  --text-secondary: #b7ccde;
+  --text-muted: #93afc6;
+  --text-inverse: #0e1a24;
 
-  --brand-primary: #7db8a1;
-  --brand-primary-hover: #96c9b5;
-  --brand-primary-fg: #12211b;
-  --brand-secondary: #e09f79;
-  --brand-tint: #25352e;
-  --brand-tint-strong: #31473d;
-  --focus-ring: #96c9b5;
+  --brand-primary: #6fb3eb;
+  --brand-primary-hover: #8cc4f0;
+  --brand-primary-fg: #0b2030;
+  --brand-secondary: #68c1d1;
+  --brand-tint: #1d3549;
+  --brand-tint-strong: #274660;
+  --focus-ring: #8cc4f0;
 
   --status-pending-fg: #f8cc74;
   --status-pending-bg: #362912;
@@ -100,9 +99,9 @@
   --shadow-card: 0 3px 14px rgba(0, 0, 0, 0.3), 0 1px 2px rgba(0, 0, 0, 0.22);
   --shadow-elevated: 0 12px 32px rgba(0, 0, 0, 0.48);
 
-  --camera-bg: #18221e;
-  --camera-fg: #f2ede5;
-  --camera-grid: rgba(125, 184, 161, 0.2);
+  --camera-bg: #121d27;
+  --camera-fg: #eaf2f8;
+  --camera-grid: rgba(111, 179, 235, 0.22);
 }
 
 @layer base {
@@ -123,9 +122,9 @@
     line-height: 1.55;
     background-color: var(--bg-page);
     background-image:
-      radial-gradient(circle at 10% 8%, rgba(114, 178, 122, 0.34), transparent 40%),
-      radial-gradient(circle at 88% 85%, rgba(154, 204, 158, 0.32), transparent 42%),
-      radial-gradient(circle at 78% 16%, rgba(196, 224, 176, 0.3), transparent 36%);
+      radial-gradient(circle at 10% 8%, rgba(118, 178, 228, 0.34), transparent 42%),
+      radial-gradient(circle at 88% 85%, rgba(146, 200, 238, 0.3), transparent 44%),
+      radial-gradient(circle at 78% 16%, rgba(176, 218, 245, 0.32), transparent 38%);
     background-attachment: fixed;
     color: var(--text-primary);
     overflow-x: hidden;
@@ -133,8 +132,8 @@
 
   [data-theme="dark"] body {
     background-image:
-      radial-gradient(circle at 12% 10%, rgba(92, 148, 108, 0.14), transparent 40%),
-      radial-gradient(circle at 88% 85%, rgba(168, 124, 90, 0.08), transparent 42%);
+      radial-gradient(circle at 12% 10%, rgba(74, 134, 190, 0.16), transparent 42%),
+      radial-gradient(circle at 88% 85%, rgba(56, 138, 168, 0.12), transparent 44%);
   }
 
   /* High-visibility keyboard focus */
