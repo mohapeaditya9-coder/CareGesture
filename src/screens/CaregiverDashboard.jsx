@@ -55,8 +55,46 @@ export function CaregiverDashboard({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [queue, tick])
 
+  const activeEmergencies = queue.filter((r) => r.requestType === 'emergency')
+
   return (
     <div className="space-y-6">
+      {/* Urgent Emergency Alert Banner (always visible when an emergency is active) */}
+      {activeEmergencies.length > 0 && (
+        <div
+          role="alert"
+          aria-live="assertive"
+          className="rounded-2xl border-2 p-5 flex flex-col sm:flex-row sm:items-center gap-4 cg-overdue-pulse"
+          style={{
+            backgroundColor: 'var(--status-overdue-bg)',
+            borderColor: 'var(--status-overdue-border)',
+            color: 'var(--status-overdue-fg)',
+          }}
+        >
+          <div
+            className="w-14 h-14 rounded-2xl flex items-center justify-center shrink-0"
+            style={{ backgroundColor: 'var(--status-overdue-border)', color: '#ffffff' }}
+          >
+            <AlertTriangle size={30} strokeWidth={2.3} aria-hidden="true" />
+          </div>
+          <div className="flex-1 space-y-1">
+            <p className="text-[19px] font-bold">{t('caregiver.urgentAlertTitle')}</p>
+            <p className="text-[16px]" style={{ color: 'var(--text-primary)' }}>
+              {activeEmergencies[0].room} — {t('requests.emergency.text')}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => onAcknowledge(activeEmergencies[0].id)}
+            className="inline-flex items-center justify-center gap-2 px-5 py-3 min-h-[52px] rounded-xl font-bold text-[17px] shrink-0"
+            style={{ backgroundColor: 'var(--status-overdue-border)', color: '#ffffff' }}
+          >
+            <Check size={19} strokeWidth={2.6} aria-hidden="true" />
+            <span>{t('caregiver.urgentAlertAck')}</span>
+          </button>
+        </div>
+      )}
+
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
           <h1 className="text-[28px] sm:text-[32px] font-bold tracking-tight" style={{ color: 'var(--text-primary)' }}>

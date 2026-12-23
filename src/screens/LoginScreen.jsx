@@ -43,7 +43,7 @@ const DEMO_CAREGIVER = {
  * BACKEND_HOOK: Replace local session persistence with Firebase Auth,
  * FastAPI JWT, or Streamlit auth middleware. Never store real passwords here.
  */
-export function LoginScreen({ t, lang, onChangeLang, theme, onToggleTheme, onLogin }) {
+export function LoginScreen({ t, lang, onChangeLang, theme, onToggleTheme, onLogin, onSkip }) {
   const [tab, setTab] = useState('patient')
   const [error, setError] = useState('')
 
@@ -201,6 +201,16 @@ export function LoginScreen({ t, lang, onChangeLang, theme, onToggleTheme, onLog
             <Sparkles size={16} style={{ color: 'var(--brand-secondary)' }} aria-hidden="true" />
             <span>{t('login.demoCaregiverBtn')}</span>
           </button>
+          {onSkip && (
+            <button
+              type="button"
+              onClick={onSkip}
+              className="px-4 py-2.5 min-h-[48px] rounded-xl font-semibold underline text-[15px]"
+              style={{ color: 'var(--text-secondary)' }}
+            >
+              {t('nav.signIn')} later
+            </button>
+          )}
         </div>
 
         {/* Login card with Patient / Caregiver tabs */}

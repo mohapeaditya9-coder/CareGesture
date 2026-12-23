@@ -15,6 +15,7 @@ import {
   LogOut,
   Heart,
   Home,
+  LogIn,
 } from 'lucide-react'
 import { LANGUAGES } from '../data/translations'
 
@@ -176,18 +177,27 @@ export function Layout({
             borderColor: 'var(--border-default)',
           }}
         >
-          {/* Left: Brand on mobile + warm Welcome greeting */}
+          {/* Left: Logo + CareGesture name + warm Welcome greeting */}
           <div className="flex items-center gap-2.5 min-w-0">
-            <div
-              className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 lg:hidden"
-              style={{ backgroundColor: 'var(--brand-primary)', color: 'var(--brand-primary-fg)' }}
-            >
-              <Hand size={20} strokeWidth={2.2} aria-hidden="true" />
+            <div className="flex items-center gap-2 lg:hidden shrink-0">
+              <div
+                className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0"
+                style={{ backgroundColor: 'var(--brand-primary)', color: 'var(--brand-primary-fg)' }}
+              >
+                <Hand size={20} strokeWidth={2.2} aria-hidden="true" />
+              </div>
+              <span
+                className="text-[17px] font-bold tracking-tight"
+                style={{ color: 'var(--text-primary)' }}
+              >
+                {t('brand.name')}
+              </span>
             </div>
+
             {session ? (
-              <div className="min-w-0">
+              <div className="min-w-0 pl-1 sm:pl-2 lg:pl-0 border-l lg:border-l-0" style={{ borderColor: 'var(--border-default)' }}>
                 <p
-                  className="text-[16px] sm:text-[18px] font-bold leading-tight truncate"
+                  className="text-[14px] sm:text-[18px] font-bold leading-tight truncate"
                   style={{ color: 'var(--text-primary)' }}
                 >
                   {t('nav.welcomeUser', { name: firstName })}
@@ -201,7 +211,7 @@ export function Layout({
               </div>
             ) : (
               <span
-                className="px-3 py-1 rounded-full text-[14px] font-semibold"
+                className="hidden sm:inline-flex px-3 py-1 rounded-full text-[14px] font-semibold"
                 style={{ backgroundColor: 'var(--bg-subtle)', color: 'var(--text-secondary)' }}
               >
                 {t('brand.roomBadge')}
@@ -312,8 +322,8 @@ export function Layout({
               <HelpCircle size={20} aria-hidden="true" />
             </button>
 
-            {/* Google-style circular Account Avatar & dropdown */}
-            {session && (
+            {/* Google-style circular Account Avatar & dropdown OR Sign in button */}
+            {session ? (
               <div className="relative" ref={accountMenuRef}>
                 <button
                   type="button"
@@ -419,6 +429,15 @@ export function Layout({
                   </div>
                 )}
               </div>
+            ) : (
+              <button
+                type="button"
+                onClick={onSignOut}
+                className="cg-btn-primary inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[42px] text-[14px] sm:text-[15px] whitespace-nowrap"
+              >
+                <LogIn size={16} aria-hidden="true" />
+                <span>{t('nav.signIn')}</span>
+              </button>
             )}
           </div>
         </header>

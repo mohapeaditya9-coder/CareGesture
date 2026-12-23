@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
+import { AlertTriangle, Check } from 'lucide-react'
 import { Layout } from './components/Layout'
 import { ToastContainer, Modal } from './components/ToastAndModal'
 import { PatientView } from './screens/PatientView'
@@ -106,7 +107,9 @@ export default function App() {
   const [speechEnabled, setSpeechEnabled] = useState(false)
   const [muted, setMuted] = useState(false)
   const [toasts, setToasts] = useState([])
+  const [showLogin, setShowLogin] = useState(() => !session)
   const [demoModalOpen, setDemoModalOpen] = useState(false)
+  const [emergencyAlert, setEmergencyAlert] = useState(null)
   const [tick, setTick] = useState(0)
 
   const escalationTimersRef = useRef([])
@@ -159,9 +162,36 @@ export default function App() {
     setToasts((prev) => prev.filter((item) => item.id !== id))
   }
 
+  // Subtle attentive 3-tone chime via Web Audio API for emergency alerts
+  const playEmergencyChime = () => {
+    if (muted) return
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext
+      if (!AudioCtx) return
+      const ctx = new AudioCtx()
+      const notes = [660, 880, 660]
+      notes.forEach((freq, i) => {
+        const osc = ctx.createOscillator()
+        const gain = ctx.createGain()
+        osc.type = 'sine'
+        osc.frequency.value = freq
+        const start = ctx.currentTime + i * 0.22
+        gain.gain.setValueAtTime(0.001, start)
+        gain.gain.exponentialRampToValueAtTime(0.16, start + 0.03)
+        gain.gain.exponentialRampToValueAtTime(0.001, start + 0.2)
+        osc.connect(gain)
+        gain.connect(ctx.destination)
+        osc.start(start)
+        osc.stop(start + 0.21)
+      })
+    } catch {
+      // ignore audio errors if browser blocks autoplay
+    }
+  }
+
   // Browser Web Speech API helper (uses current language voice code)
-  const speakText = (text) => {
-    if (muted || !speechEnabled) return
+  const speakText = (text, force = false) => {
+    if (muted || (!speechEnabled && !force)) return
     try {
       if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
         window.speechSynthesis.cancel()
@@ -191,6 +221,7 @@ export default function App() {
 
   const handleLogin = (nextSession) => {
     setSession(nextSession)
+    setShowLogin(false)
     setRole(nextSession.role)
     setActiveScreen(nextSession.role === 'caregiver' ? 'caregiver' : 'patient')
     try {
@@ -207,6 +238,7 @@ export default function App() {
 
   const handleSignOut = () => {
     setSession(null)
+    setShowLogin(true)
     try {
       localStorage.removeItem(STORAGE_KEY_SESSION)
     } catch {
@@ -235,7 +267,14 @@ export default function App() {
       patientId: session?.role === 'patient' ? session.id : 'PT-204',
     }
     setQueue((prev) => [newReq, ...prev])
-    speakText(localizedText)
+    if (isEmergency) {
+      // Immediate prominent alert to caregivers (chime + voice + urgent modal + banner)
+      playEmergencyChime()
+      speakText(localizedText, true)
+      setEmergencyAlert(newReq)
+    } else {
+      speakText(localizedText)
+    }
     addToast({
       message: t('toasts.sent', { text: localizedText }),
       variant: isEmergency ? 'error' : 'success',
@@ -271,6 +310,7 @@ export default function App() {
     setQueue((prev) => prev.filter((r) => r.id !== reqId))
     setHistory((prev) => [historyEntry, ...prev])
     setAcknowledgedTodayCount((c) => c + 1)
+    if (emergencyAlert?.id === reqId) setEmergencyAlert(null)
 
     addToast({
       message: t('toasts.acked', { text: displayText }),
@@ -404,7 +444,7 @@ export default function App() {
   const pendingCount = queue.length
   const overdueCount = queue.filter((r) => r.escalationLevel >= 2).length
 
-  if (!session) {
+  if (showLogin) {
     return (
       <>
         <LoginScreen
@@ -414,6 +454,7 @@ export default function App() {
           theme={theme}
           onToggleTheme={() => setTheme((prev) => (prev === 'light' ? 'dark' : 'light'))}
           onLogin={handleLogin}
+          onSkip={() => setShowLogin(false)}
         />
         <ToastContainer toasts={toasts} onDismiss={dismissToast} />
       </>
@@ -528,6 +569,70 @@ export default function App() {
       </Layout>
 
       <ToastContainer toasts={toasts} onDismiss={dismissToast} />
+
+      <Modal
+        open={Boolean(emergencyAlert)}
+        title={t('caregiver.urgentAlertTitle')}
+        onClose={() => setEmergencyAlert(null)}
+        footer={
+          <>
+            <button
+              type="button"
+              onClick={() => setEmergencyAlert(null)}
+              className="cg-btn-secondary px-4 py-2.5 min-h-[48px] text-[16px]"
+            >
+              {t('caregiver.urgentAlertDismiss')}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setEmergencyAlert(null)
+                setRole('caregiver')
+                setActiveScreen('caregiver')
+              }}
+              className="cg-btn-secondary px-4 py-2.5 min-h-[48px] text-[16px]"
+            >
+              {t('caregiver.urgentAlertView')}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                if (emergencyAlert) handleAcknowledge(emergencyAlert.id)
+                setEmergencyAlert(null)
+              }}
+              className="inline-flex items-center gap-2 px-5 py-2.5 min-h-[48px] rounded-xl font-bold text-[16px]"
+              style={{ backgroundColor: 'var(--status-overdue-border)', color: '#ffffff' }}
+            >
+              <Check size={18} strokeWidth={2.5} aria-hidden="true" />
+              <span>{t('caregiver.urgentAlertAck')}</span>
+            </button>
+          </>
+        }
+      >
+        {emergencyAlert && (
+          <div className="space-y-4">
+            <div
+              className="rounded-xl border-2 p-4 flex items-start gap-3"
+              style={{
+                backgroundColor: 'var(--status-overdue-bg)',
+                borderColor: 'var(--status-overdue-border)',
+                color: 'var(--status-overdue-fg)',
+              }}
+            >
+              <AlertTriangle size={26} className="shrink-0 mt-0.5" aria-hidden="true" />
+              <div className="space-y-1">
+                <p className="text-[19px] font-bold">{t('requests.emergency.text')}</p>
+                <p className="text-[16px] font-medium" style={{ color: 'var(--text-primary)' }}>
+                  {emergencyAlert.room} • {t(`source.${emergencyAlert.source}`)}
+                </p>
+              </div>
+            </div>
+            <p className="text-[14px]" style={{ color: 'var(--text-muted)' }}>
+              {t('common.footerDisclaimer')}
+            </p>
+          </div>
+        )}
+      </Modal>
 
       <Modal
         open={demoModalOpen}
