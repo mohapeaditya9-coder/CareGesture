@@ -1,6 +1,7 @@
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useRef, useState } from 'react'
 import {
   Camera,
+  CameraOff,
   Hand,
   CheckCircle2,
   Sparkles,
@@ -11,15 +12,26 @@ import {
   ChevronDown,
   ChevronUp,
 } from 'lucide-react'
+import { FilesetResolver, HandLandmarker } from '@mediapipe/tasks-vision'
 import { GestureIcon, HandLandmarkOverlay } from '../components/GestureIcons'
 import { CircularProgressRing, ErrorBanner, SkeletonCard } from '../components/StatusComponents'
 import { REQUEST_TYPES } from '../data/mockData'
+import { classifyHandPose, drawHandLandmarks } from '../utils/handGestureClassifier'
+
+// CDN assets matching the installed @mediapipe/tasks-vision@1.5.0 package
+const MEDIAPIPE_WASM_URL = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.5.0/wasm'
+const HAND_MODEL_URL =
+  'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task'
 
 /**
- * Screen 1: Patient View (Multilingual)
- * BACKEND_HOOK: Replace simulated camera box with a <video> or Streamlit
- * WebRTC frame feed, and drive `detectionState` from MediaPipe Hands + your
- * Python classifier's stabilized output (keep UI confidence-free).
+ * Screen 1: Patient View (Live Hand-Gesture Detector + Multilingual)
+ * --------------------------------------------------------------------------
+ * Real-time client-side hand tracking using MediaPipe HandLandmarker.
+ * Patient shows a hand gesture -> circular progress ring fills during hold ->
+ * request is automatically sent to the Caregiver Dashboard queue.
+ *
+ * BACKEND_HOOK: Replace `classifyHandPose()` inside src/utils/handGestureClassifier.js
+ * with your trained Python ML classifier (KNN / SVM / Random Forest) endpoint later.
  */
 export function PatientView({
   gestures,
@@ -28,38 +40,306 @@ export function PatientView({
   onSendRequest,
   onOpenCalibration,
 }) {
+  // 3-state confidence-free patient status: 'idle' | 'holding' | 'sent'
   const [detectionState, setDetectionState] = useState('idle')
   const [holdProgress, setHoldProgress] = useState(0)
   const [activeGesture, setActiveGesture] = useState(null)
   const [sentMessage, setSentMessage] = useState('')
+  const [inCooldown, setInCooldown] = useState(false)
 
+  // Live webcam + MediaPipe detector state
+  const [cameraMode, setCameraMode] = useState('off') // 'off' | 'loading' | 'live'
+  const [cameraErrorMsg, setCameraErrorMsg] = useState('')
   const [cameraError, setCameraError] = useState(false)
   const [modelError, setModelError] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
   const [selectedSimGestureId, setSelectedSimGestureId] = useState('thumb_pinky')
-  const [showSimControls, setShowSimControls] = useState(true)
+  const [showSimControls, setShowSimControls] = useState(false)
+
+  // Refs for real-time video loop (no re-render jitter)
+  const videoRef = useRef(null)
+  const canvasRef = useRef(null)
+  const streamRef = useRef(null)
+  const landmarkerRef = useRef(null)
+  const rafRef = useRef(null)
+  const lastVideoTimeRef = useRef(-1)
+
+  // Hold stability tracking refs
+  const currentPoseRef = useRef('relaxed_hand')
+  const poseStartTimeRef = useRef(0)
+  const cooldownUntilRef = useRef(0)
+  const sentBannerUntilRef = useRef(0)
+  const detectionStateRef = useRef('idle')
+
+  // Keep latest props available inside requestAnimationFrame loop
+  const gesturesRef = useRef(gestures)
+  const settingsRef = useRef(settings)
+  const tRef = useRef(t)
+  const onSendRequestRef = useRef(onSendRequest)
+
+  useEffect(() => {
+    gesturesRef.current = gestures
+  }, [gestures])
+  useEffect(() => {
+    settingsRef.current = settings
+  }, [settings])
+  useEffect(() => {
+    tRef.current = t
+  }, [t])
+  useEffect(() => {
+    onSendRequestRef.current = onSendRequest
+  }, [onSendRequest])
 
   const holdTimerRef = useRef(null)
   const resetTimerRef = useRef(null)
 
-  const clearTimers = () => {
+  const clearSimTimers = () => {
     if (holdTimerRef.current) clearInterval(holdTimerRef.current)
     if (resetTimerRef.current) clearTimeout(resetTimerRef.current)
     holdTimerRef.current = null
     resetTimerRef.current = null
   }
 
-  useEffect(() => clearTimers, [])
+  const stopCamera = useCallback(() => {
+    if (rafRef.current) {
+      cancelAnimationFrame(rafRef.current)
+      rafRef.current = null
+    }
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach((track) => track.stop())
+      streamRef.current = null
+    }
+    if (videoRef.current) {
+      videoRef.current.srcObject = null
+    }
+    if (canvasRef.current) {
+      const ctx = canvasRef.current.getContext('2d')
+      ctx?.clearRect(0, 0, canvasRef.current.width, canvasRef.current.height)
+    }
+    currentPoseRef.current = 'relaxed_hand'
+    poseStartTimeRef.current = 0
+    detectionStateRef.current = 'idle'
+    setCameraMode('off')
+    setDetectionState('idle')
+    setHoldProgress(0)
+    setActiveGesture(null)
+    setInCooldown(false)
+  }, [])
+
+  // Clean up camera + timers when leaving Patient View
+  useEffect(() => {
+    return () => {
+      clearSimTimers()
+      stopCamera()
+      if (landmarkerRef.current) {
+        try {
+          landmarkerRef.current.close()
+        } catch {
+          // ignore close errors
+        }
+        landmarkerRef.current = null
+      }
+    }
+  }, [stopCamera])
+
+  const runDetectionLoop = useCallback(() => {
+    const video = videoRef.current
+    const canvas = canvasRef.current
+    const landmarker = landmarkerRef.current
+
+    if (!video || !canvas || !landmarker || !streamRef.current) return
+
+    const nowMs = performance.now()
+    if (video.readyState >= 2 && video.currentTime !== lastVideoTimeRef.current) {
+      lastVideoTimeRef.current = video.currentTime
+
+      if (canvas.width !== video.videoWidth || canvas.height !== video.videoHeight) {
+        canvas.width = video.videoWidth || 640
+        canvas.height = video.videoHeight || 480
+      }
+
+      let result = null
+      try {
+        result = landmarker.detectForVideo(video, nowMs)
+      } catch {
+        result = null
+      }
+
+      const ctx = canvas.getContext('2d')
+      const landmarks = result?.landmarks?.[0] || null
+
+      // Draw crisp live skeleton overlay
+      if (ctx) {
+        drawHandLandmarks(ctx, landmarks, canvas.width, canvas.height, detectionStateRef.current)
+      }
+
+      // Hold the "Request sent" confirmation visible briefly
+      if (nowMs < sentBannerUntilRef.current) {
+        rafRef.current = requestAnimationFrame(runDetectionLoop)
+        return
+      }
+
+      // Respect cooldown pause so holding the same pose won't spam alerts
+      if (nowMs < cooldownUntilRef.current) {
+        setInCooldown(true)
+        if (detectionStateRef.current !== 'idle') {
+          detectionStateRef.current = 'idle'
+          setDetectionState('idle')
+          setHoldProgress(0)
+        }
+        rafRef.current = requestAnimationFrame(runDetectionLoop)
+        return
+      } else {
+        setInCooldown(false)
+      }
+
+      if (!landmarks) {
+        currentPoseRef.current = 'relaxed_hand'
+        poseStartTimeRef.current = 0
+        if (detectionStateRef.current !== 'idle') {
+          detectionStateRef.current = 'idle'
+          setDetectionState('idle')
+          setHoldProgress(0)
+          setActiveGesture(null)
+        }
+      } else {
+        const detectedPoseId = classifyHandPose(landmarks)
+        const gesture = gesturesRef.current.find((g) => g.id === detectedPoseId)
+
+        if (!gesture || gesture.mappedRequestId === 'neutral') {
+          currentPoseRef.current = 'relaxed_hand'
+          poseStartTimeRef.current = 0
+          if (detectionStateRef.current !== 'idle') {
+            detectionStateRef.current = 'idle'
+            setDetectionState('idle')
+            setHoldProgress(0)
+            setActiveGesture(null)
+          }
+        } else {
+          if (currentPoseRef.current !== gesture.id) {
+            currentPoseRef.current = gesture.id
+            poseStartTimeRef.current = nowMs
+            detectionStateRef.current = 'holding'
+            setActiveGesture(gesture)
+            setDetectionState('holding')
+            setHoldProgress(0)
+          } else {
+            const holdMs = Math.max(800, Math.round(settingsRef.current.holdDurationSec * 1000))
+            const elapsed = nowMs - poseStartTimeRef.current
+            const pct = Math.min(100, (elapsed / holdMs) * 100)
+            setHoldProgress(pct)
+
+            if (pct >= 100) {
+              const reqText = tRef.current(`requests.${gesture.mappedRequestId}.text`)
+              setSentMessage(reqText)
+              detectionStateRef.current = 'sent'
+              setDetectionState('sent')
+              setActiveGesture(gesture)
+              onSendRequestRef.current({
+                requestType: gesture.mappedRequestId,
+                text: reqText,
+                gestureId: gesture.id,
+                source: 'Gesture',
+              })
+              sentBannerUntilRef.current = nowMs + 2800
+              cooldownUntilRef.current = nowMs + Math.max(2000, settingsRef.current.cooldownSec * 1000)
+              currentPoseRef.current = 'relaxed_hand'
+              poseStartTimeRef.current = 0
+              setHoldProgress(0)
+            }
+          }
+        }
+      }
+    }
+
+    rafRef.current = requestAnimationFrame(runDetectionLoop)
+  }, [])
+
+  const startLiveCamera = async () => {
+    clearSimTimers()
+    setCameraError(false)
+    setModelError(false)
+    setCameraErrorMsg('')
+    setCameraMode('loading')
+
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      setCameraError(true)
+      setCameraMode('off')
+      return
+    }
+
+    try {
+      // 1. Request webcam stream
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: {
+          facingMode: 'user',
+          width: { ideal: 640 },
+          height: { ideal: 480 },
+        },
+        audio: false,
+      })
+      streamRef.current = stream
+
+      if (videoRef.current) {
+        videoRef.current.srcObject = stream
+        await videoRef.current.play()
+      }
+
+      // 2. Load MediaPipe HandLandmarker model (cached after first load)
+      if (!landmarkerRef.current) {
+        try {
+          const vision = await FilesetResolver.forVisionTasks(MEDIAPIPE_WASM_URL)
+          landmarkerRef.current = await HandLandmarker.createFromOptions(vision, {
+            baseOptions: {
+              modelAssetPath: HAND_MODEL_URL,
+              delegate: 'GPU',
+            },
+            runningMode: 'VIDEO',
+            numHands: 1,
+            minHandDetectionConfidence: Math.max(0.4, settingsRef.current.confidenceThreshold / 100 - 0.15),
+            minHandPresenceConfidence: 0.5,
+            minTrackingConfidence: 0.5,
+          })
+        } catch {
+          // Graceful CPU fallback if GPU WebGL delegate is unavailable
+          try {
+            const vision = await FilesetResolver.forVisionTasks(MEDIAPIPE_WASM_URL)
+            landmarkerRef.current = await HandLandmarker.createFromOptions(vision, {
+              baseOptions: { modelAssetPath: HAND_MODEL_URL },
+              runningMode: 'VIDEO',
+              numHands: 1,
+            })
+          } catch {
+            stopCamera()
+            setModelError(true)
+            return
+          }
+        }
+      }
+
+      setCameraMode('live')
+      lastVideoTimeRef.current = -1
+      rafRef.current = requestAnimationFrame(runDetectionLoop)
+    } catch (err) {
+      stopCamera()
+      if (err?.name === 'NotAllowedError' || err?.name === 'PermissionDeniedError') {
+        setCameraErrorMsg(t('patient.cameraPermissionDenied'))
+      }
+      setCameraError(true)
+    }
+  }
 
   const getReqLabel = (id) => t(`requests.${id}.label`)
   const getReqText = (id) => t(`requests.${id}.text`)
   const getGestureName = (g) => t(`gestures.${g.id}.name`)
   const getGestureHint = (g) => t(`gestures.${g.id}.hint`)
 
+  // Simulation helper (works anytime without a webcam)
   const simulateGestureHold = (gestureId) => {
+    if (cameraMode === 'live') return
     const gesture = gestures.find((g) => g.id === gestureId) || gestures[0]
     if (!gesture || gesture.mappedRequestId === 'neutral') {
-      clearTimers()
+      clearSimTimers()
       setActiveGesture(gesture)
       setDetectionState('idle')
       setHoldProgress(0)
@@ -68,9 +348,10 @@ export function PatientView({
     if (cameraError || modelError) {
       setCameraError(false)
       setModelError(false)
+      setCameraErrorMsg('')
     }
 
-    clearTimers()
+    clearSimTimers()
     setActiveGesture(gesture)
     setDetectionState('holding')
     setHoldProgress(0)
@@ -97,29 +378,34 @@ export function PatientView({
           setDetectionState('idle')
           setHoldProgress(0)
           setActiveGesture(null)
-        }, 3200)
+        }, 3000)
       }
     }, 45)
   }
 
   const handleManualPress = (reqType) => {
-    clearTimers()
+    clearSimTimers()
     const matchingGesture = gestures.find((g) => g.mappedRequestId === reqType.id)
     const text = getReqText(reqType.id)
     setActiveGesture(matchingGesture || { id: reqType.id, iconKey: reqType.id })
     setSentMessage(text)
+    detectionStateRef.current = 'sent'
     setDetectionState('sent')
+    sentBannerUntilRef.current = performance.now() + 2600
     onSendRequest({
       requestType: reqType.id,
       text,
       gestureId: matchingGesture?.id || 'manual',
       source: 'Manual',
     })
-    resetTimerRef.current = setTimeout(() => {
-      setDetectionState('idle')
-      setHoldProgress(0)
-      setActiveGesture(null)
-    }, 3000)
+    if (cameraMode !== 'live') {
+      resetTimerRef.current = setTimeout(() => {
+        detectionStateRef.current = 'idle'
+        setDetectionState('idle')
+        setHoldProgress(0)
+        setActiveGesture(null)
+      }, 2800)
+    }
   }
 
   const manualButtons = REQUEST_TYPES.filter((r) => r.id !== 'neutral')
@@ -149,6 +435,7 @@ export function PatientView({
 
   return (
     <div className="space-y-6">
+      {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-[28px] sm:text-[32px] font-bold tracking-tight" style={{ color: 'var(--text-primary)' }}>
@@ -158,38 +445,77 @@ export function PatientView({
             {t('patient.subtitle')}
           </p>
         </div>
-        <button
-          type="button"
-          onClick={onOpenCalibration}
-          className="cg-btn-secondary inline-flex items-center justify-center gap-2 px-5 py-3 min-h-[52px] text-[17px] self-start sm:self-auto"
-        >
-          <Sparkles size={19} aria-hidden="true" />
-          <span>{t('patient.setupBtn')}</span>
-        </button>
+        <div className="flex flex-wrap items-center gap-2.5">
+          {cameraMode === 'live' ? (
+            <button
+              type="button"
+              onClick={stopCamera}
+              className="cg-btn-secondary inline-flex items-center justify-center gap-2 px-5 py-3 min-h-[52px] text-[17px]"
+            >
+              <CameraOff size={19} aria-hidden="true" />
+              <span>{t('patient.stopCamera')}</span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={startLiveCamera}
+              disabled={cameraMode === 'loading'}
+              className="cg-btn-primary inline-flex items-center justify-center gap-2 px-5 py-3 min-h-[52px] text-[17px]"
+            >
+              {cameraMode === 'loading' ? (
+                <Loader2 size={19} className="animate-spin" aria-hidden="true" />
+              ) : (
+                <Camera size={19} aria-hidden="true" />
+              )}
+              <span>{cameraMode === 'loading' ? t('patient.startingCamera') : t('patient.startCamera')}</span>
+            </button>
+          )}
+
+          <button
+            type="button"
+            onClick={onOpenCalibration}
+            className="cg-btn-secondary inline-flex items-center justify-center gap-2 px-5 py-3 min-h-[52px] text-[17px]"
+          >
+            <Sparkles size={19} aria-hidden="true" />
+            <span>{t('patient.setupBtn')}</span>
+          </button>
+        </div>
       </div>
 
+      {/* Error banners */}
       {cameraError && (
-        <ErrorBanner
-          type="camera"
-          t={t}
-          onRetry={() => setCameraError(false)}
-          onDismiss={() => setCameraError(false)}
-        />
+        <div className="space-y-2">
+          <ErrorBanner
+            type="camera"
+            t={t}
+            onRetry={startLiveCamera}
+            onDismiss={() => {
+              setCameraError(false)
+              setCameraErrorMsg('')
+            }}
+          />
+          {cameraErrorMsg && (
+            <p className="text-[15px] px-2" style={{ color: 'var(--status-overdue-fg)' }}>
+              {cameraErrorMsg}
+            </p>
+          )}
+        </div>
       )}
       {modelError && (
         <ErrorBanner
           type="model"
           t={t}
-          onRetry={() => setModelError(false)}
+          onRetry={startLiveCamera}
           onDismiss={() => setModelError(false)}
         />
       )}
 
+      {/* Live Camera Preview + 3-State Confidence-Free Status Banner */}
       <section className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-stretch" aria-label={t('patient.title')}>
-        {/* Camera preview card */}
+        {/* Camera stage */}
         <div className="xl:col-span-7 cg-card p-3 sm:p-4 flex flex-col gap-3">
           <div
-            className="relative rounded-2xl overflow-hidden flex items-center justify-center min-h-[280px] sm:min-h-[360px]"
+            className="relative rounded-2xl overflow-hidden flex items-center justify-center min-h-[300px] sm:min-h-[380px]"
             style={{
               backgroundColor: 'var(--camera-bg)',
               color: 'var(--camera-fg)',
@@ -197,58 +523,113 @@ export function PatientView({
                 'radial-gradient(circle at 50% 45%, rgba(69,192,205,0.16), transparent 62%)',
             }}
           >
+            {/* Mirrored live webcam video */}
+            <video
+              ref={videoRef}
+              playsInline
+              muted
+              autoPlay
+              className={`absolute inset-0 w-full h-full object-cover -scale-x-100 ${
+                cameraMode === 'live' ? 'opacity-100' : 'opacity-0 pointer-events-none'
+              }`}
+              aria-label={t('patient.cameraLive')}
+            />
+
+            {/* Mirrored real-time MediaPipe 21-point hand skeleton canvas */}
+            <canvas
+              ref={canvasRef}
+              className={`absolute inset-0 w-full h-full object-cover -scale-x-100 pointer-events-none ${
+                cameraMode === 'live' ? 'opacity-100' : 'opacity-0'
+              }`}
+              aria-hidden="true"
+            />
+
+            {/* Top status pill inside camera preview */}
             <div className="absolute top-4 left-4 right-4 flex items-center justify-between gap-2 z-10">
               <span
                 className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-[14px] font-semibold"
-                style={{ backgroundColor: 'rgba(10, 26, 32, 0.72)', color: '#edf5f7' }}
+                style={{ backgroundColor: 'rgba(10, 26, 32, 0.76)', color: '#edf5f7' }}
               >
                 <span
                   className="w-2.5 h-2.5 rounded-full"
                   style={{
                     backgroundColor: cameraError
                       ? '#ef4444'
-                      : detectionState === 'holding'
-                        ? '#f59e0b'
-                        : '#34d399',
+                      : cameraMode === 'live'
+                        ? detectionState === 'holding'
+                          ? '#f59e0b'
+                          : '#34d399'
+                        : '#94a3b8',
                   }}
                 />
                 <Camera size={15} aria-hidden="true" />
-                <span>{cameraError ? t('patient.cameraOffline') : t('patient.cameraPlaceholder')}</span>
+                <span>
+                  {cameraError
+                    ? t('patient.cameraOffline')
+                    : cameraMode === 'live'
+                      ? t('patient.cameraLive')
+                      : cameraMode === 'loading'
+                        ? t('patient.startingCamera')
+                        : t('patient.cameraPlaceholder')}
+                </span>
               </span>
 
-              <span
-                className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[14px] font-medium"
-                style={{ backgroundColor: 'rgba(10, 26, 32, 0.72)', color: '#c8dfe5' }}
-              >
-                {t('patient.overlayReady')}
-              </span>
-            </div>
-
-            <div className="flex flex-col items-center justify-center px-6 pt-12 pb-8 text-center">
-              {cameraError ? (
-                <div className="space-y-3 max-w-sm">
-                  <AlertCircle size={48} className="mx-auto text-red-400" aria-hidden="true" />
-                  <p className="text-[20px] font-semibold">{t('patient.cameraUnavailable')}</p>
-                  <p className="text-[16px] opacity-80">{t('patient.useButtonsFallback')}</p>
-                </div>
-              ) : (
-                <>
-                  <HandLandmarkOverlay
-                    active={detectionState === 'sent'}
-                    detected={detectionState === 'holding' || detectionState === 'sent'}
-                    pose={activeGesture?.iconKey || 'assistance'}
-                  />
-                  {detectionState === 'idle' && (
-                    <p
-                      className="mt-2 text-[17px] font-medium px-4 py-1.5 rounded-full"
-                      style={{ backgroundColor: 'rgba(10, 26, 32, 0.65)', color: '#d7ebef' }}
-                    >
-                      {t('patient.placeHand')}
-                    </p>
-                  )}
-                </>
+              {cameraMode === 'live' && inCooldown && (
+                <span
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[13px] font-semibold"
+                  style={{ backgroundColor: 'rgba(20, 99, 56, 0.85)', color: '#d1fae5' }}
+                >
+                  {t('patient.cooldownPause')}
+                </span>
               )}
             </div>
+
+            {/* Idle SVG overlay when live camera is off */}
+            {cameraMode !== 'live' && (
+              <div className="relative z-10 flex flex-col items-center justify-center px-6 pt-14 pb-8 text-center">
+                {cameraError ? (
+                  <div className="space-y-3 max-w-sm">
+                    <AlertCircle size={48} className="mx-auto text-red-400" aria-hidden="true" />
+                    <p className="text-[20px] font-semibold">{t('patient.cameraUnavailable')}</p>
+                    <p className="text-[16px] opacity-80">{t('patient.useButtonsFallback')}</p>
+                  </div>
+                ) : cameraMode === 'loading' ? (
+                  <div className="space-y-3">
+                    <Loader2 size={46} className="mx-auto animate-spin text-teal-300" aria-hidden="true" />
+                    <p className="text-[18px] font-semibold">{t('patient.startingCamera')}</p>
+                  </div>
+                ) : (
+                  <>
+                    <HandLandmarkOverlay
+                      active={detectionState === 'sent'}
+                      detected={detectionState === 'holding' || detectionState === 'sent'}
+                      pose={activeGesture?.iconKey || 'assistance'}
+                    />
+                    <button
+                      type="button"
+                      onClick={startLiveCamera}
+                      className="cg-btn-primary mt-4 inline-flex items-center gap-2 px-6 py-3 min-h-[54px] text-[17px]"
+                    >
+                      <Camera size={20} aria-hidden="true" />
+                      <span>{t('patient.startCamera')}</span>
+                    </button>
+                    <p className="mt-2.5 text-[15px] max-w-sm opacity-85">
+                      {t('patient.detectorTip')}
+                    </p>
+                  </>
+                )}
+              </div>
+            )}
+
+            {/* Live subtle framing hint when hand isn't detected */}
+            {cameraMode === 'live' && detectionState === 'idle' && !inCooldown && (
+              <p
+                className="absolute bottom-4 left-1/2 -translate-x-1/2 z-10 text-[15px] font-medium px-4 py-1.5 rounded-full whitespace-nowrap"
+                style={{ backgroundColor: 'rgba(10, 26, 32, 0.72)', color: '#d7ebef' }}
+              >
+                {t('patient.placeHand')}
+              </p>
+            )}
           </div>
         </div>
 
@@ -472,7 +853,7 @@ export function PatientView({
         </div>
       </section>
 
-      {/* Collapsible Prototype Simulation Bar */}
+      {/* Collapsible Prototype Simulation Bar (fallback when no webcam is present) */}
       <section className="cg-card-subtle overflow-hidden" aria-label={t('patient.simTitle')}>
         <button
           type="button"
@@ -515,7 +896,10 @@ export function PatientView({
 
             <button
               type="button"
-              onClick={() => simulateGestureHold(selectedSimGestureId)}
+              onClick={() => {
+                if (cameraMode === 'live') stopCamera()
+                simulateGestureHold(selectedSimGestureId)
+              }}
               className="cg-btn-primary inline-flex items-center gap-2 px-5 py-2.5 min-h-[48px] text-[16px]"
             >
               <Play size={17} aria-hidden="true" />
@@ -525,8 +909,10 @@ export function PatientView({
             <button
               type="button"
               onClick={() => {
+                if (cameraMode === 'live') stopCamera()
                 setCameraError((v) => !v)
                 setModelError(false)
+                setCameraErrorMsg('')
               }}
               className="cg-btn-secondary px-4 py-2.5 min-h-[48px] text-[15px]"
             >
@@ -536,8 +922,10 @@ export function PatientView({
             <button
               type="button"
               onClick={() => {
+                if (cameraMode === 'live') stopCamera()
                 setModelError((v) => !v)
                 setCameraError(false)
+                setCameraErrorMsg('')
               }}
               className="cg-btn-secondary px-4 py-2.5 min-h-[48px] text-[15px]"
             >
@@ -547,6 +935,7 @@ export function PatientView({
             <button
               type="button"
               onClick={() => {
+                if (cameraMode === 'live') stopCamera()
                 setIsLoading(true)
                 setTimeout(() => setIsLoading(false), 1800)
               }}
