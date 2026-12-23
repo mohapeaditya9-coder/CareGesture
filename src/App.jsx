@@ -8,6 +8,7 @@ import { GestureStudio } from './screens/GestureStudio'
 import { CalibrationWizard } from './screens/CalibrationWizard'
 import { ModelResults } from './screens/ModelResults'
 import { LoginScreen } from './screens/LoginScreen'
+import { FamilyView } from './screens/FamilyView'
 import {
   DEFAULT_GESTURES,
   DEFAULT_SETTINGS,
@@ -93,6 +94,14 @@ export default function App() {
 
   const [queue, setQueue] = useState(INITIAL_QUEUE)
   const [history, setHistory] = useState(INITIAL_HISTORY)
+  const [familyNotes, setFamilyNotes] = useState([
+    {
+      id: 'note-welcome',
+      text: 'Thinking of you — call anytime you need anything ❤️',
+      from: 'Family (Rohan)',
+      createdAt: new Date(Date.now() - 18 * 60 * 1000).toISOString(),
+    },
+  ])
   const [acknowledgedTodayCount, setAcknowledgedTodayCount] = useState(4)
   const [speechEnabled, setSpeechEnabled] = useState(false)
   const [muted, setMuted] = useState(false)
@@ -377,6 +386,21 @@ export default function App() {
     })
   }
 
+  const handleSendFamilyNote = (text) => {
+    const newNote = {
+      id: `note-${Date.now()}`,
+      text,
+      from: session?.name ? `${session.name}` : 'Family',
+      createdAt: new Date().toISOString(),
+    }
+    setFamilyNotes((prev) => [newNote, ...prev])
+    addToast({
+      message: `${t('family.noteBannerLabel')}: "${text}"`,
+      variant: 'success',
+      duration: 3600,
+    })
+  }
+
   const pendingCount = queue.length
   const overdueCount = queue.filter((r) => r.escalationLevel >= 2).length
 
@@ -420,8 +444,21 @@ export default function App() {
             gestures={gestures}
             settings={settings}
             t={t}
+            latestFamilyNote={familyNotes[0] || null}
             onSendRequest={handleSendRequest}
             onOpenCalibration={() => setActiveScreen('calibration')}
+          />
+        )}
+
+        {activeScreen === 'family' && (
+          <FamilyView
+            session={session}
+            queue={queue}
+            history={history}
+            familyNotes={familyNotes}
+            onSendFamilyNote={handleSendFamilyNote}
+            t={t}
+            tick={tick}
           />
         )}
 

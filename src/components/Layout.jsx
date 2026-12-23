@@ -13,11 +13,13 @@ import {
   HelpCircle,
   Globe,
   LogOut,
+  Heart,
 } from 'lucide-react'
 import { LANGUAGES } from '../data/translations'
 
 export const NAV_ITEMS = [
   { id: 'patient', labelKey: 'nav.patient', fullLabelKey: 'nav.patientFull', Icon: Hand },
+  { id: 'family', labelKey: 'nav.family', fullLabelKey: 'nav.familyFull', Icon: Heart },
   { id: 'caregiver', labelKey: 'nav.caregiver', fullLabelKey: 'nav.caregiverFull', Icon: Bell },
   { id: 'history', labelKey: 'nav.history', fullLabelKey: 'nav.historyFull', Icon: History },
   { id: 'studio', labelKey: 'nav.studio', fullLabelKey: 'nav.studioFull', Icon: SlidersHorizontal },
@@ -331,7 +333,7 @@ export function Layout({
 
       {/* Mobile Bottom Tab Bar */}
       <nav
-        className="lg:hidden fixed bottom-0 left-0 right-0 z-40 border-t grid grid-cols-5"
+        className="lg:hidden fixed bottom-0 left-0 right-0 z-40 border-t grid grid-cols-6"
         style={{
           backgroundColor: 'var(--bg-surface)',
           borderColor: 'var(--border-default)',

@@ -11,6 +11,7 @@ import {
   Loader2,
   ChevronDown,
   ChevronUp,
+  Heart,
 } from 'lucide-react'
 import { FilesetResolver, HandLandmarker } from '@mediapipe/tasks-vision'
 import { GestureIcon, HandLandmarkOverlay } from '../components/GestureIcons'
@@ -37,6 +38,7 @@ export function PatientView({
   gestures,
   settings,
   t,
+  latestFamilyNote,
   onSendRequest,
   onOpenCalibration,
 }) {
@@ -508,6 +510,32 @@ export function PatientView({
           onRetry={startLiveCamera}
           onDismiss={() => setModelError(false)}
         />
+      )}
+
+      {/* Warm reassuring note from family */}
+      {latestFamilyNote && (
+        <div
+          className="rounded-2xl border p-4 flex items-center gap-3.5"
+          style={{
+            backgroundColor: 'var(--brand-tint)',
+            borderColor: 'var(--brand-primary)',
+            color: 'var(--text-primary)',
+          }}
+        >
+          <span
+            className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
+            style={{ backgroundColor: 'var(--bg-surface)', color: 'var(--brand-secondary)' }}
+          >
+            <Heart size={20} fill="currentColor" aria-hidden="true" />
+          </span>
+          <p className="text-[17px] leading-snug">
+            <strong style={{ color: 'var(--brand-primary)' }}>{t('family.noteBannerLabel')}:</strong>{' '}
+            “{latestFamilyNote.text}”{' '}
+            <span className="text-[15px]" style={{ color: 'var(--text-secondary)' }}>
+              — {latestFamilyNote.from}
+            </span>
+          </p>
+        </div>
       )}
 
       {/* Live Camera Preview + 3-State Confidence-Free Status Banner */}
