@@ -40,6 +40,12 @@ export const REQUEST_TYPES = [
     shortDesc: 'Pain, cold, or needs adjustment',
   },
   {
+    id: 'emergency',
+    label: 'Emergency',
+    defaultText: 'URGENT: Patient needs immediate attention (prototype alert)',
+    shortDesc: 'Immediate urgent caregiver alert (demo only)',
+  },
+  {
     id: 'neutral',
     label: 'Idle / Neutral',
     defaultText: 'No active request',
@@ -91,6 +97,15 @@ export const DEFAULT_GESTURES = [
     mappedRequestId: 'discomfort',
     requestText: 'Patient reports discomfort',
     iconKey: 'discomfort',
+    activeForManual: true,
+  },
+  {
+    id: 'two_fingers',
+    name: 'Two fingers (V-sign)',
+    hint: 'Raise index and middle fingers to send an urgent alert',
+    mappedRequestId: 'emergency',
+    requestText: 'URGENT: Patient needs immediate attention (prototype alert)',
+    iconKey: 'emergency',
     activeForManual: true,
   },
   {
@@ -276,15 +291,16 @@ export const SAMPLE_MODEL_RESULTS = {
     missedRequestRate: 4.8,
     falseAlertRate: 3.1,
   },
-  labels: ['Assistance', 'Water', 'Food', 'Comfort', 'Discomfort', 'Neutral'],
+  labels: ['Assistance', 'Water', 'Food', 'Comfort', 'Discomfort', 'Emergency', 'Neutral'],
   // Rows = True class, Columns = Predicted class (sample counts, 100 samples each)
   confusionMatrix: [
-    [92, 2, 1, 2, 1, 2],
-    [1, 90, 4, 1, 1, 3],
-    [2, 3, 89, 1, 2, 3],
-    [1, 1, 0, 94, 1, 3],
-    [2, 1, 2, 1, 91, 3],
-    [1, 2, 1, 2, 1, 93],
+    [91, 2, 1, 2, 1, 1, 2],
+    [1, 90, 4, 1, 1, 0, 3],
+    [2, 3, 89, 1, 2, 0, 3],
+    [1, 1, 0, 93, 1, 1, 3],
+    [2, 1, 2, 1, 90, 2, 2],
+    [1, 0, 0, 1, 2, 94, 2],
+    [1, 2, 1, 2, 1, 0, 93],
   ],
   modelComparison: [
     {

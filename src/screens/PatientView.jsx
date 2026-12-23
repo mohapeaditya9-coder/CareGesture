@@ -748,10 +748,12 @@ export function PatientView({
           </p>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
           {manualButtons.map((req) => {
+            const isEmergency = req.id === 'emergency'
             const isDiscomfort = req.id === 'discomfort'
             const isComfort = req.id === 'comfort'
+            const isAlert = isEmergency || isDiscomfort
             return (
               <button
                 key={req.id}
@@ -759,8 +761,9 @@ export function PatientView({
                 onClick={() => handleManualPress(req)}
                 className="cg-card p-5 min-h-[88px] sm:min-h-[120px] flex sm:flex-col items-center sm:justify-center gap-4 sm:gap-2.5 text-left sm:text-center transition-all hover:-translate-y-0.5 active:scale-[0.98]"
                 style={{
-                  borderWidth: '2px',
-                  borderColor: isDiscomfort
+                  borderWidth: isEmergency ? '3px' : '2px',
+                  backgroundColor: isEmergency ? 'var(--status-overdue-bg)' : 'var(--bg-surface)',
+                  borderColor: isAlert
                     ? 'var(--status-overdue-border)'
                     : isComfort
                       ? 'var(--status-ack-border)'
@@ -770,21 +773,28 @@ export function PatientView({
                 <span
                   className="w-14 h-14 rounded-2xl flex items-center justify-center shrink-0"
                   style={{
-                    backgroundColor: isDiscomfort
-                      ? 'var(--status-overdue-bg)'
-                      : isComfort
-                        ? 'var(--status-ack-bg)'
-                        : 'var(--brand-tint)',
-                    color: isDiscomfort
-                      ? 'var(--status-overdue-fg)'
-                      : isComfort
-                        ? 'var(--status-ack-fg)'
-                        : 'var(--brand-primary)',
+                    backgroundColor: isEmergency
+                      ? 'var(--status-overdue-border)'
+                      : isDiscomfort
+                        ? 'var(--status-overdue-bg)'
+                        : isComfort
+                          ? 'var(--status-ack-bg)'
+                          : 'var(--brand-tint)',
+                    color: isEmergency
+                      ? '#ffffff'
+                      : isDiscomfort
+                        ? 'var(--status-overdue-fg)'
+                        : isComfort
+                          ? 'var(--status-ack-fg)'
+                          : 'var(--brand-primary)',
                   }}
                 >
                   <GestureIcon type={req.id} size={36} />
                 </span>
-                <span className="text-[20px] font-bold leading-snug" style={{ color: 'var(--text-primary)' }}>
+                <span
+                  className="text-[19px] font-bold leading-snug"
+                  style={{ color: isEmergency ? 'var(--status-overdue-fg)' : 'var(--text-primary)' }}
+                >
                   {getReqLabel(req.id)}
                 </span>
               </button>

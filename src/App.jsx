@@ -48,7 +48,22 @@ export default function App() {
   const [gestures, setGestures] = useState(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY_GESTURES)
-      return saved ? JSON.parse(saved) : DEFAULT_GESTURES
+      if (!saved) return DEFAULT_GESTURES
+      const parsed = JSON.parse(saved)
+      if (!Array.isArray(parsed)) return DEFAULT_GESTURES
+      // Auto-include newly added default gestures (e.g. emergency V-sign)
+      const existingIds = new Set(parsed.map((g) => g.id))
+      const missing = DEFAULT_GESTURES.filter((g) => !existingIds.has(g.id))
+      if (!missing.length) return parsed
+      const withoutNeutral = parsed.filter((g) => g.id !== 'relaxed_hand')
+      const neutral = parsed.find((g) => g.id === 'relaxed_hand')
+      const missingNonNeutral = missing.filter((g) => g.id !== 'relaxed_hand')
+      const merged = [...withoutNeutral, ...missingNonNeutral]
+      if (neutral) merged.push(neutral)
+      else if (missing.some((g) => g.id === 'relaxed_hand')) {
+        merged.push(DEFAULT_GESTURES.find((g) => g.id === 'relaxed_hand'))
+      }
+      return merged
     } catch {
       return DEFAULT_GESTURES
     }
@@ -153,6 +168,7 @@ export default function App() {
   }
 
   const handleSendRequest = ({ requestType, text, gestureId, source }) => {
+    const isEmergency = requestType === 'emergency'
     const localizedText = text || t(`requests.${requestType}.text`)
     const newReq = {
       id: `req-${Date.now()}`,
@@ -162,15 +178,16 @@ export default function App() {
       source,
       createdAt: new Date().toISOString(),
       status: 'pending',
-      escalationLevel: 0,
+      // Emergency requests jump straight to urgent/overdue visual emphasis
+      escalationLevel: isEmergency ? 2 : 0,
       room: 'Room 204',
     }
     setQueue((prev) => [newReq, ...prev])
     speakText(localizedText)
     addToast({
       message: t('toasts.sent', { text: localizedText }),
-      variant: 'success',
-      duration: 3800,
+      variant: isEmergency ? 'error' : 'success',
+      duration: isEmergency ? 7000 : 3800,
     })
   }
 

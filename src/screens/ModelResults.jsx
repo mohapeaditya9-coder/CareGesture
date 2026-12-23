@@ -13,7 +13,7 @@ export function ModelResults({ t }) {
   const [hoveredCell, setHoveredCell] = useState(null)
   const [selectedMetric, setSelectedMetric] = useState('accuracy')
 
-  const labelKeys = ['assistance', 'water', 'food', 'comfort', 'discomfort', 'neutral']
+  const labelKeys = ['assistance', 'water', 'food', 'comfort', 'discomfort', 'emergency', 'neutral']
   const localizedLabels = labelKeys.map((k) => t(`requests.${k}.label`))
 
   const kpiCards = [

@@ -44,6 +44,9 @@ export function CaregiverDashboard({
 
   const sortedQueue = useMemo(() => {
     return [...queue].sort((a, b) => {
+      const aEmerg = a.requestType === 'emergency' ? 1 : 0
+      const bEmerg = b.requestType === 'emergency' ? 1 : 0
+      if (bEmerg !== aEmerg) return bEmerg - aEmerg
       if (b.escalationLevel !== a.escalationLevel) {
         return b.escalationLevel - a.escalationLevel
       }
@@ -213,9 +216,10 @@ export function CaregiverDashboard({
       ) : (
         <div className="space-y-4" aria-live="polite">
           {sortedQueue.map((req) => {
+            const isEmergency = req.requestType === 'emergency'
             const level = req.escalationLevel || 0
-            const isOverdue = level >= 2
-            const isReminder = level === 1
+            const isOverdue = isEmergency || level >= 2
+            const isReminder = !isOverdue && level === 1
             const displayText = t(`requests.${req.requestType}.text`)
 
             const cardBorderColor = isOverdue
@@ -264,6 +268,7 @@ export function CaregiverDashboard({
                       <StatusChip
                         t={t}
                         status={isOverdue ? 'overdue' : isReminder ? 'reminder' : 'pending'}
+                        labelOverride={isEmergency ? t('status.urgent') : undefined}
                       />
                       <SourceBadge t={t} source={req.source} />
                       <span className="text-[15px] font-medium" style={{ color: 'var(--text-secondary)' }}>

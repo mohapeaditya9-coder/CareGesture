@@ -52,6 +52,7 @@ function isFingerCurled(lm, tipIdx, pipIdx) {
  *  - 'bunched_tips' -> Food
  *  - 'thumbs_up'    -> Comfort
  *  - 'closed_fist'  -> Discomfort
+ *  - 'two_fingers'  -> Emergency (prototype urgent alert)
  *  - 'relaxed_hand' -> Neutral / idle (sends no request)
  */
 export function classifyHandPose(lm) {
@@ -113,6 +114,12 @@ export function classifyHandPose(lm) {
   // 2. THUMB & LITTLE FINGER (Water): shaka / cup gesture
   if (thumbExtended && pinkyExt && !indexExt && !middleExt && !ringExt) {
     return 'thumb_pinky'
+  }
+
+  // 2b. TWO FINGERS / V-SIGN (Emergency - prototype urgent alert):
+  // index & middle clearly extended while ring & pinky are curled
+  if (indexExt && middleExt && ringCurled && pinkyCurled) {
+    return 'two_fingers'
   }
 
   // 3. THUMBS-UP (Comfort): thumb pointing up while 4 fingers are curled

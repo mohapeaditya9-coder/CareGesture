@@ -87,6 +87,23 @@ export function GestureIcon({ type, size = 32, className = '', label }) {
         </svg>
       )
 
+    // Two fingers / V-sign (emergency prototype alert)
+    case 'emergency':
+      return (
+        <svg {...svgProps}>
+          {/* Index finger raised left */}
+          <path d="M20 25l-4.5-15a2.6 2.6 0 0 1 5-1.4L24.5 22" />
+          {/* Middle finger raised right */}
+          <path d="M24.5 22l3.8-13.5a2.6 2.6 0 0 1 5 1.4L29 25" />
+          {/* Folded ring & pinky */}
+          <rect x="28" y="24" width="5" height="8" rx="2.5" />
+          <rect x="33" y="25" width="4.8" height="7" rx="2.4" />
+          {/* Palm & folded thumb */}
+          <path d="M16 25c0 8.5 4.8 14.5 11.8 14.5 6.4 0 10.2-4.8 10.2-11" />
+          <path d="M15.5 26.5h11a2.6 2.6 0 0 1 0 5.2h-4.5" />
+        </svg>
+      )
+
     // Relaxed neutral hand
     case 'neutral':
     default:
@@ -165,6 +182,16 @@ export function HandLandmarkOverlay({ active = false, detected = false, pose = '
         [[156, 150], [156, 130], [158, 156], [160, 174]],
         [[176, 152], [176, 132], [176, 158], [176, 174]],
         [[196, 162], [198, 144], [194, 164], [190, 178]],
+      ],
+    },
+    emergency: {
+      wrist: [160, 224],
+      fingers: [
+        [[134, 196], [144, 178], [162, 174], [176, 180]],
+        [[142, 152], [128, 108], [116, 72], [108, 44]],
+        [[164, 148], [176, 102], [186, 66], [194, 38]],
+        [[184, 158], [188, 174], [184, 188], [178, 190]],
+        [[202, 170], [204, 184], [198, 196], [192, 196]],
       ],
     },
     neutral: {

@@ -53,6 +53,7 @@ export const TRANSLATIONS = {
       acknowledged: 'Acknowledged',
       wasOverdue: 'Was Overdue',
       overdue: 'Overdue',
+      urgent: 'Urgent Alert',
       neutral: 'Idle',
     },
     source: {
@@ -82,6 +83,7 @@ export const TRANSLATIONS = {
       food: { label: 'Food', text: 'Patient would like food' },
       comfort: { label: 'Comfort', text: 'Patient feels comfortable' },
       discomfort: { label: 'Discomfort', text: 'Patient reports discomfort' },
+      emergency: { label: 'Emergency', text: 'URGENT: Patient needs immediate attention (prototype alert)' },
       neutral: { label: 'Idle / Neutral', text: 'No active request' },
     },
     gestures: {
@@ -90,6 +92,7 @@ export const TRANSLATIONS = {
       bunched_tips: { name: 'Bunched fingertips', hint: 'Bring all fingertips gently together' },
       thumbs_up: { name: 'Thumbs-up', hint: 'Raise your thumb slowly upward' },
       closed_fist: { name: 'Closed fist', hint: 'Close fingers softly into a fist' },
+      two_fingers: { name: 'Two fingers (V-sign)', hint: 'Raise index and middle fingers for an urgent alert (demo)' },
       relaxed_hand: { name: 'Relaxed hand', hint: 'Resting pose — sends no request' },
     },
     patient: {
@@ -326,6 +329,7 @@ export const TRANSLATIONS = {
       acknowledged: 'स्वीकृत',
       wasOverdue: 'देर से स्वीकृत',
       overdue: 'अतिदेय',
+      urgent: 'आपातकाल (डेमो)',
       neutral: 'शांत',
     },
     source: {
@@ -355,6 +359,7 @@ export const TRANSLATIONS = {
       food: { label: 'भोजन', text: 'मरीज़ भोजन चाहते हैं' },
       comfort: { label: 'आराम', text: 'मरीज़ आराम से हैं' },
       discomfort: { label: 'असुविधा', text: 'मरीज़ को असुविधा हो रही है' },
+      emergency: { label: 'आपातकाल', text: 'अत्यावश्यक: मरीज़ को तुरंत सहायता चाहिए (प्रोटोटाइप अलर्ट)' },
       neutral: { label: 'शांत / कोई अनुरोध नहीं', text: 'कोई सक्रिय अनुरोध नहीं' },
     },
     gestures: {
@@ -363,6 +368,7 @@ export const TRANSLATIONS = {
       bunched_tips: { name: 'मिली हुई उंगलियाँ', hint: 'सभी उंगलियों के सिरे धीरे से मिलाएँ' },
       thumbs_up: { name: 'अंगूठा ऊपर', hint: 'अंगूठा धीरे से ऊपर उठाएँ' },
       closed_fist: { name: 'बंद मुट्ठी', hint: 'उंगलियों को हल्के से मुट्ठी में बंद करें' },
+      two_fingers: { name: 'दो उंगलियाँ (V चिह्न)', hint: 'तुरंत अलर्ट के लिए तर्जनी और मध्यमा उठाएँ (डेमो)' },
       relaxed_hand: { name: 'आरामदायक हाथ', hint: 'विश्राम मुद्रा — कोई अनुरोध नहीं जाता' },
     },
     patient: {
@@ -599,6 +605,7 @@ export const TRANSLATIONS = {
       acknowledged: 'स्वीकारले',
       wasOverdue: 'उशिरा स्वीकारले',
       overdue: 'वेळ उलटली',
+      urgent: 'तात्काळ (डेमो)',
       neutral: 'शांत',
     },
     source: {
@@ -628,6 +635,7 @@ export const TRANSLATIONS = {
       food: { label: 'अन्न', text: 'रुग्णाला अन्न हवे आहे' },
       comfort: { label: 'आराम', text: 'रुग्ण आरामात आहेत' },
       discomfort: { label: 'अस्वस्थता', text: 'रुग्णाला अस्वस्थ वाटत आहे' },
+      emergency: { label: 'आणीबाणी', text: 'तात्काळ: रुग्णाला त्वरित मदतीची गरज आहे (प्रोटोटाइप अलर्ट)' },
       neutral: { label: 'शांत / विनंती नाही', text: 'सध्या कोणतीही विनंती नाही' },
     },
     gestures: {
@@ -636,6 +644,7 @@ export const TRANSLATIONS = {
       bunched_tips: { name: 'जुळलेली बोटे', hint: 'सर्व बोटांची टोके हळू एकत्र आणा' },
       thumbs_up: { name: 'अंगठा वर', hint: 'अंगठा हळू वर उचला' },
       closed_fist: { name: 'बंद मूठ', hint: 'बोटे हळूच मुठीत बंद करा' },
+      two_fingers: { name: 'दोन बोटे (V चिन्ह)', hint: 'तात्काळ अलर्टसाठी तर्जनी व मधले बोट उचला (डेमो)' },
       relaxed_hand: { name: 'आरामदायक हात', hint: 'विश्रांतीची स्थिती — विनंती जात नाही' },
     },
     patient: {
@@ -872,6 +881,7 @@ export const TRANSLATIONS = {
       acknowledged: 'Atendida',
       wasOverdue: 'Estuvo atrasada',
       overdue: 'Atrasada',
+      urgent: 'Urgente (demo)',
       neutral: 'En espera',
     },
     source: {
@@ -901,6 +911,7 @@ export const TRANSLATIONS = {
       food: { label: 'Comida', text: 'El paciente desea comida' },
       comfort: { label: 'Comodidad', text: 'El paciente se siente cómodo' },
       discomfort: { label: 'Molestia', text: 'El paciente reporta molestia' },
+      emergency: { label: 'Emergencia', text: 'URGENTE: El paciente requiere atención inmediata (alerta demo)' },
       neutral: { label: 'Reposo / Neutro', text: 'Sin solicitud activa' },
     },
     gestures: {
@@ -909,6 +920,7 @@ export const TRANSLATIONS = {
       bunched_tips: { name: 'Puntas juntas', hint: 'Junta suavemente todas las puntas de los dedos' },
       thumbs_up: { name: 'Pulgar arriba', hint: 'Levanta lentamente el pulgar' },
       closed_fist: { name: 'Puño cerrado', hint: 'Cierra los dedos suavemente en un puño' },
+      two_fingers: { name: 'Dos dedos (V)', hint: 'Levanta índice y medio para alerta urgente (demo)' },
       relaxed_hand: { name: 'Mano relajada', hint: 'Postura de reposo — no envía solicitud' },
     },
     patient: {
