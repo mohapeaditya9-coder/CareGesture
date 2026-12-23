@@ -7,6 +7,7 @@ import { RequestHistory } from './screens/RequestHistory'
 import { GestureStudio } from './screens/GestureStudio'
 import { CalibrationWizard } from './screens/CalibrationWizard'
 import { ModelResults } from './screens/ModelResults'
+import { LoginScreen } from './screens/LoginScreen'
 import {
   DEFAULT_GESTURES,
   DEFAULT_SETTINGS,
@@ -19,6 +20,7 @@ const STORAGE_KEY_GESTURES = 'caregesture_gestures_v1'
 const STORAGE_KEY_SETTINGS = 'caregesture_settings_v1'
 const STORAGE_KEY_THEME = 'caregesture_theme_v1'
 const STORAGE_KEY_LANG = 'caregesture_lang_v1'
+const STORAGE_KEY_SESSION = 'caregesture_session_v1'
 
 /**
  * CareGesture — Clickable UI Prototype (Multilingual: en, hi, mr, es)
@@ -27,8 +29,19 @@ const STORAGE_KEY_LANG = 'caregesture_lang_v1'
  * Streamlit / FastAPI / Python backend.
  */
 export default function App() {
-  const [activeScreen, setActiveScreen] = useState('patient')
-  const [role, setRole] = useState('patient')
+  const [session, setSession] = useState(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY_SESSION)
+      return saved ? JSON.parse(saved) : null
+    } catch {
+      return null
+    }
+  })
+
+  const [activeScreen, setActiveScreen] = useState(() =>
+    session?.role === 'caregiver' ? 'caregiver' : 'patient'
+  )
+  const [role, setRole] = useState(() => session?.role || 'patient')
   const [lang, setLang] = useState(() => {
     try {
       return localStorage.getItem(STORAGE_KEY_LANG) || 'en'
@@ -167,9 +180,38 @@ export default function App() {
     }
   }
 
+  const handleLogin = (nextSession) => {
+    setSession(nextSession)
+    setRole(nextSession.role)
+    setActiveScreen(nextSession.role === 'caregiver' ? 'caregiver' : 'patient')
+    try {
+      localStorage.setItem(STORAGE_KEY_SESSION, JSON.stringify(nextSession))
+    } catch {
+      // ignore storage errors
+    }
+    addToast({
+      message: `${t('nav.signedInAs')}: ${nextSession.name} (${nextSession.id})`,
+      variant: 'success',
+      duration: 3600,
+    })
+  }
+
+  const handleSignOut = () => {
+    setSession(null)
+    try {
+      localStorage.removeItem(STORAGE_KEY_SESSION)
+    } catch {
+      // ignore storage errors
+    }
+  }
+
   const handleSendRequest = ({ requestType, text, gestureId, source }) => {
     const isEmergency = requestType === 'emergency'
     const localizedText = text || t(`requests.${requestType}.text`)
+    const roomLabel =
+      session?.role === 'patient'
+        ? `${session.room} (${session.name} • ${session.id})`
+        : 'Room 204'
     const newReq = {
       id: `req-${Date.now()}`,
       requestType,
@@ -180,7 +222,8 @@ export default function App() {
       status: 'pending',
       // Emergency requests jump straight to urgent/overdue visual emphasis
       escalationLevel: isEmergency ? 2 : 0,
-      room: 'Room 204',
+      room: roomLabel,
+      patientId: session?.role === 'patient' ? session.id : 'PT-204',
     }
     setQueue((prev) => [newReq, ...prev])
     speakText(localizedText)
@@ -210,7 +253,10 @@ export default function App() {
       acknowledgedAt: ackedAt,
       responseTimeSec,
       status: item.escalationLevel >= 2 ? 'overdue' : 'acknowledged',
-      room: item.room,
+      room:
+        session?.role === 'caregiver'
+          ? `${item.room} • ${session.name} (${session.id})`
+          : item.room,
     }
 
     setQueue((prev) => prev.filter((r) => r.id !== reqId))
@@ -334,6 +380,22 @@ export default function App() {
   const pendingCount = queue.length
   const overdueCount = queue.filter((r) => r.escalationLevel >= 2).length
 
+  if (!session) {
+    return (
+      <>
+        <LoginScreen
+          t={t}
+          lang={lang}
+          onChangeLang={setLang}
+          theme={theme}
+          onToggleTheme={() => setTheme((prev) => (prev === 'light' ? 'dark' : 'light'))}
+          onLogin={handleLogin}
+        />
+        <ToastContainer toasts={toasts} onDismiss={dismissToast} />
+      </>
+    )
+  }
+
   return (
     <>
       <Layout
@@ -350,6 +412,8 @@ export default function App() {
         overdueCount={overdueCount}
         onOpenCalibration={() => setActiveScreen('calibration')}
         onOpenDemoHelp={() => setDemoModalOpen(true)}
+        session={session}
+        onSignOut={handleSignOut}
       >
         {activeScreen === 'patient' && (
           <PatientView

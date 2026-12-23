@@ -12,6 +12,7 @@ import {
   HeartHandshake,
   HelpCircle,
   Globe,
+  LogOut,
 } from 'lucide-react'
 import { LANGUAGES } from '../data/translations'
 
@@ -37,6 +38,8 @@ export function Layout({
   overdueCount,
   onOpenCalibration,
   onOpenDemoHelp,
+  session,
+  onSignOut,
   children,
 }) {
   return (
@@ -122,9 +125,37 @@ export function Layout({
           </div>
         </nav>
 
-        {/* Bottom calm disclaimer card */}
-        <div className="p-4 border-t" style={{ borderColor: 'var(--border-default)' }}>
-          <div className="cg-card-subtle p-3.5 text-[13px] leading-snug" style={{ color: 'var(--text-secondary)' }}>
+        {/* Active user card + calm disclaimer */}
+        <div className="p-4 border-t space-y-3" style={{ borderColor: 'var(--border-default)' }}>
+          {session && (
+            <div className="cg-card-subtle p-3 space-y-2">
+              <div className="min-w-0">
+                <p className="text-[12px] font-semibold uppercase tracking-wide" style={{ color: 'var(--text-muted)' }}>
+                  {session.role === 'patient' ? t('nav.patient') : t('nav.caregiver')} • {session.id}
+                </p>
+                <p className="text-[15px] font-bold truncate" style={{ color: 'var(--text-primary)' }}>
+                  {session.name}
+                </p>
+                <p className="text-[13px] truncate" style={{ color: 'var(--text-secondary)' }}>
+                  {session.role === 'patient' ? session.room : session.assignedRooms}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={onSignOut}
+                className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-[14px] font-semibold border transition-colors hover:bg-[var(--brand-tint)]"
+                style={{
+                  backgroundColor: 'var(--bg-surface)',
+                  color: 'var(--text-primary)',
+                  borderColor: 'var(--border-default)',
+                }}
+              >
+                <LogOut size={15} aria-hidden="true" />
+                <span>{t('nav.signOut')}</span>
+              </button>
+            </div>
+          )}
+          <div className="cg-card-subtle p-3 text-[13px] leading-snug" style={{ color: 'var(--text-secondary)' }}>
             {t('brand.sidebarDisclaimer')}{' '}
             <strong style={{ color: 'var(--text-primary)' }}>{t('brand.notEmergencies')}</strong>
           </div>
@@ -154,13 +185,17 @@ export function Layout({
             </span>
           </div>
 
-          {/* Desktop subtle context */}
-          <div className="hidden lg:flex items-center gap-2.5">
+          {/* Desktop active profile badge */}
+          <div className="hidden lg:flex items-center gap-2.5 min-w-0">
             <span
-              className="px-3 py-1 rounded-full text-[14px] font-semibold"
+              className="px-3.5 py-1.5 rounded-full text-[14px] font-semibold truncate"
               style={{ backgroundColor: 'var(--bg-subtle)', color: 'var(--text-secondary)' }}
             >
-              {t('brand.roomBadge')}
+              {session
+                ? session.role === 'patient'
+                  ? `${session.name} • ${session.id} • ${session.room}`
+                  : `${session.name} • ${session.id} • ${session.assignedRooms}`
+                : t('brand.roomBadge')}
             </span>
           </div>
 
@@ -269,6 +304,19 @@ export function Layout({
             >
               <HelpCircle size={20} aria-hidden="true" />
             </button>
+
+            {/* Mobile/Tablet switch user button */}
+            {session && (
+              <button
+                type="button"
+                onClick={onSignOut}
+                aria-label={t('nav.signOut')}
+                title={t('nav.signOut')}
+                className="lg:hidden cg-btn-secondary w-11 h-11 flex items-center justify-center shrink-0"
+              >
+                <LogOut size={19} aria-hidden="true" />
+              </button>
+            )}
           </div>
         </header>
 
