@@ -173,67 +173,66 @@ export function LoginScreen({ t, lang, onChangeLang, theme, onToggleTheme, onLog
         </div>
       </header>
 
-      {/* Main responsive split-hero landing & sign-in layout */}
-      <main className="max-w-6xl w-full mx-auto my-6 sm:my-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-        {/* Left: Calm patient & caregiver illustration + welcome pitch */}
-        <div className="lg:col-span-6 space-y-5 text-center lg:text-left">
-          <div
-            className="rounded-3xl overflow-hidden border-2"
-            style={{
-              borderColor: 'var(--border-default)',
-              boxShadow: 'var(--shadow-elevated)',
-              backgroundColor: 'var(--bg-surface)',
-            }}
-          >
-            <img
-              src={heroImage}
-              alt="Smiling caregiver sitting beside a relaxed elderly patient using a gentle hand gesture with a bedside CareGesture tablet"
-              className="w-full h-auto aspect-[16/9] object-cover block"
-            />
-          </div>
-
-          <div className="space-y-2.5">
-            <h1 className="text-[30px] sm:text-[38px] font-bold tracking-tight leading-tight" style={{ color: 'var(--text-primary)' }}>
-              {t('login.title')}
-            </h1>
-            <p className="text-[18px] max-w-xl mx-auto lg:mx-0" style={{ color: 'var(--text-secondary)' }}>
-              {t('login.subtitle')}
-            </p>
-          </div>
-
-          {/* One-click quick demo entry */}
-          <div className="flex flex-wrap justify-center lg:justify-start gap-2.5">
-            <button
-              type="button"
-              onClick={() => onLogin(DEMO_PATIENT)}
-              className="cg-btn-secondary inline-flex items-center gap-2 px-4 py-2.5 min-h-[46px] text-[15px]"
-            >
-              <Sparkles size={16} style={{ color: 'var(--brand-primary)' }} aria-hidden="true" />
-              <span>{t('login.demoPatientBtn')}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => onLogin(DEMO_CAREGIVER)}
-              className="cg-btn-secondary inline-flex items-center gap-2 px-4 py-2.5 min-h-[46px] text-[15px]"
-            >
-              <Sparkles size={16} style={{ color: 'var(--brand-secondary)' }} aria-hidden="true" />
-              <span>{t('login.demoCaregiverBtn')}</span>
-            </button>
-            {onSkip && (
-              <button
-                type="button"
-                onClick={onSkip}
-                className="px-3 py-2.5 min-h-[46px] rounded-xl font-semibold underline text-[15px]"
-                style={{ color: 'var(--text-secondary)' }}
-              >
-                {t('nav.signIn')} later
-              </button>
-            )}
-          </div>
+      {/* Main centered landing layout with hero image directly above Welcome CareGesture */}
+      <main className="max-w-3xl w-full mx-auto my-6 sm:my-8 space-y-6">
+        {/* Top Hero Image directly above Welcome CareGesture */}
+        <div
+          className="rounded-3xl overflow-hidden border-2 mx-auto"
+          style={{
+            borderColor: 'var(--border-default)',
+            boxShadow: 'var(--shadow-elevated)',
+            backgroundColor: 'var(--bg-surface)',
+          }}
+        >
+          <img
+            src={heroImage}
+            alt="Smiling caregiver sitting beside a relaxed elderly patient using a gentle hand gesture with a bedside CareGesture tablet"
+            className="w-full h-auto max-h-[360px] object-cover block"
+          />
         </div>
 
-        {/* Right: Login card with Patient / Caregiver tabs */}
-        <div className="lg:col-span-6 cg-card p-6 sm:p-8 space-y-6">
+        {/* Welcome to CareGesture heading right below the image */}
+        <div className="text-center space-y-2.5">
+          <h1 className="text-[30px] sm:text-[38px] font-bold tracking-tight leading-tight" style={{ color: 'var(--text-primary)' }}>
+            {t('login.title')}
+          </h1>
+          <p className="text-[18px] max-w-xl mx-auto" style={{ color: 'var(--text-secondary)' }}>
+            {t('login.subtitle')}
+          </p>
+        </div>
+
+        {/* One-click quick demo entry */}
+        <div className="flex flex-wrap justify-center gap-2.5">
+          <button
+            type="button"
+            onClick={() => onLogin(DEMO_PATIENT)}
+            className="cg-btn-secondary inline-flex items-center gap-2 px-4 py-2.5 min-h-[46px] text-[15px]"
+          >
+            <Sparkles size={16} style={{ color: 'var(--brand-primary)' }} aria-hidden="true" />
+            <span>{t('login.demoPatientBtn')}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => onLogin(DEMO_CAREGIVER)}
+            className="cg-btn-secondary inline-flex items-center gap-2 px-4 py-2.5 min-h-[46px] text-[15px]"
+          >
+            <Sparkles size={16} style={{ color: 'var(--brand-secondary)' }} aria-hidden="true" />
+            <span>{t('login.demoCaregiverBtn')}</span>
+          </button>
+          {onSkip && (
+            <button
+              type="button"
+              onClick={onSkip}
+              className="px-3 py-2.5 min-h-[46px] rounded-xl font-semibold underline text-[15px]"
+              style={{ color: 'var(--text-secondary)' }}
+            >
+              {t('nav.signIn')} later
+            </button>
+          )}
+        </div>
+
+        {/* Login card with Patient / Caregiver tabs */}
+        <div className="cg-card p-6 sm:p-8 space-y-6">
           <div
             className="grid grid-cols-2 gap-2 p-1.5 rounded-2xl border"
             style={{ backgroundColor: 'var(--bg-subtle)', borderColor: 'var(--border-default)' }}
