@@ -111,7 +111,7 @@ export function LoginScreen({ t, lang, onChangeLang, theme, onToggleTheme, onLog
   return (
     <div
       className="min-h-screen flex flex-col justify-between px-4 py-6 sm:px-8"
-      style={{ backgroundColor: 'var(--bg-page)', color: 'var(--text-primary)' }}
+      style={{ color: 'var(--text-primary)' }}
     >
       {/* Top minimal utility bar: Brand + Language + Theme */}
       <header className="max-w-5xl w-full mx-auto flex items-center justify-between gap-3">

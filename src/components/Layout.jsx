@@ -45,7 +45,7 @@ export function Layout({
   children,
 }) {
   return (
-    <div className="min-h-screen flex flex-col lg:flex-row" style={{ backgroundColor: 'var(--bg-page)' }}>
+    <div className="min-h-screen flex flex-col lg:flex-row">
       {/* Desktop Left Sidebar */}
       <aside
         className="hidden lg:flex lg:flex-col lg:w-[264px] shrink-0 border-r sticky top-0 h-screen"
