@@ -16,32 +16,23 @@ import { CircularProgressRing, ErrorBanner, SkeletonCard } from '../components/S
 import { REQUEST_TYPES } from '../data/mockData'
 
 /**
- * Screen 1: Patient View
- * --------------------------------------------------------------------------
- * Calm, tablet/laptop-friendly full-screen communication surface.
- * - Large live camera preview with hand-landmark overlay placeholder
- * - Big 3-state status banner (confidence-free — ZERO technical numbers shown)
- * - 6 gesture guide cards
- * - 5 very large manual request buttons (always visible fallback, >= 68px tall)
- * - Disclaimer footer: "Prototype for basic communication only. Not for emergencies."
- *
- * BACKEND_HOOK: Replace the simulated camera box with a <video> or Streamlit
+ * Screen 1: Patient View (Multilingual)
+ * BACKEND_HOOK: Replace simulated camera box with a <video> or Streamlit
  * WebRTC frame feed, and drive `detectionState` from MediaPipe Hands + your
- * Python classifier's stabilized output (without exposing raw probabilities).
+ * Python classifier's stabilized output (keep UI confidence-free).
  */
 export function PatientView({
   gestures,
   settings,
+  t,
   onSendRequest,
   onOpenCalibration,
 }) {
-  // 3-state patient status: 'idle' | 'holding' | 'sent'
   const [detectionState, setDetectionState] = useState('idle')
   const [holdProgress, setHoldProgress] = useState(0)
   const [activeGesture, setActiveGesture] = useState(null)
   const [sentMessage, setSentMessage] = useState('')
 
-  // Prototype error / loading states for demo review
   const [cameraError, setCameraError] = useState(false)
   const [modelError, setModelError] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
@@ -60,10 +51,11 @@ export function PatientView({
 
   useEffect(() => clearTimers, [])
 
-  const getRequestMeta = (mappedRequestId) =>
-    REQUEST_TYPES.find((r) => r.id === mappedRequestId) || REQUEST_TYPES[0]
+  const getReqLabel = (id) => t(`requests.${id}.label`)
+  const getReqText = (id) => t(`requests.${id}.text`)
+  const getGestureName = (g) => t(`gestures.${g.id}.name`)
+  const getGestureHint = (g) => t(`gestures.${g.id}.hint`)
 
-  // Simulate holding a gesture until the circular progress ring fills, then send
   const simulateGestureHold = (gestureId) => {
     const gesture = gestures.find((g) => g.id === gestureId) || gestures[0]
     if (!gesture || gesture.mappedRequestId === 'neutral') {
@@ -92,7 +84,7 @@ export function PatientView({
       if (pct >= 100) {
         clearInterval(holdTimerRef.current)
         holdTimerRef.current = null
-        const text = gesture.requestText || getRequestMeta(gesture.mappedRequestId).defaultText
+        const text = getReqText(gesture.mappedRequestId)
         setSentMessage(text)
         setDetectionState('sent')
         onSendRequest({
@@ -110,12 +102,11 @@ export function PatientView({
     }, 45)
   }
 
-  // Manual fallback button press — immediate, reliable request sending
   const handleManualPress = (reqType) => {
     clearTimers()
     const matchingGesture = gestures.find((g) => g.mappedRequestId === reqType.id)
-    const text = matchingGesture?.requestText || reqType.defaultText
-    setActiveGesture(matchingGesture || { iconKey: reqType.id, name: reqType.label })
+    const text = getReqText(reqType.id)
+    setActiveGesture(matchingGesture || { id: reqType.id, iconKey: reqType.id })
     setSentMessage(text)
     setDetectionState('sent')
     onSendRequest({
@@ -143,7 +134,7 @@ export function PatientView({
             onClick={() => setIsLoading(false)}
             className="cg-btn-secondary px-4 py-2.5 min-h-[48px] text-[16px]"
           >
-            Stop loading preview
+            {t('patient.stopLoading')}
           </button>
         </div>
         <SkeletonCard lines={4} heightClass="h-[340px]" />
@@ -158,14 +149,13 @@ export function PatientView({
 
   return (
     <div className="space-y-6">
-      {/* Page title & quick setup action */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-[28px] sm:text-[32px] font-bold tracking-tight" style={{ color: 'var(--text-primary)' }}>
-            Patient Communication
+            {t('patient.title')}
           </h1>
           <p className="text-[18px]" style={{ color: 'var(--text-secondary)' }}>
-            Show a hand gesture or tap a large button below.
+            {t('patient.subtitle')}
           </p>
         </div>
         <button
@@ -174,14 +164,14 @@ export function PatientView({
           className="cg-btn-secondary inline-flex items-center justify-center gap-2 px-5 py-3 min-h-[52px] text-[17px] self-start sm:self-auto"
         >
           <Sparkles size={19} aria-hidden="true" />
-          <span>First-time setup</span>
+          <span>{t('patient.setupBtn')}</span>
         </button>
       </div>
 
-      {/* Error banners (prototype testable) */}
       {cameraError && (
         <ErrorBanner
           type="camera"
+          t={t}
           onRetry={() => setCameraError(false)}
           onDismiss={() => setCameraError(false)}
         />
@@ -189,13 +179,13 @@ export function PatientView({
       {modelError && (
         <ErrorBanner
           type="model"
+          t={t}
           onRetry={() => setModelError(false)}
           onDismiss={() => setModelError(false)}
         />
       )}
 
-      {/* Primary Camera Preview + 3-State Status Banner */}
-      <section className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-stretch" aria-label="Gesture camera and status">
+      <section className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-stretch" aria-label={t('patient.title')}>
         {/* Camera preview card */}
         <div className="xl:col-span-7 cg-card p-3 sm:p-4 flex flex-col gap-3">
           <div
@@ -206,9 +196,7 @@ export function PatientView({
               backgroundImage:
                 'radial-gradient(circle at 50% 45%, rgba(69,192,205,0.16), transparent 62%)',
             }}
-            aria-label="Live camera preview placeholder with hand-landmark overlay"
           >
-            {/* Subtle top bar inside camera preview */}
             <div className="absolute top-4 left-4 right-4 flex items-center justify-between gap-2 z-10">
               <span
                 className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-[14px] font-semibold"
@@ -225,26 +213,23 @@ export function PatientView({
                   }}
                 />
                 <Camera size={15} aria-hidden="true" />
-                <span>{cameraError ? 'Camera offline' : 'Camera preview (placeholder)'}</span>
+                <span>{cameraError ? t('patient.cameraOffline') : t('patient.cameraPlaceholder')}</span>
               </span>
 
               <span
                 className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[14px] font-medium"
                 style={{ backgroundColor: 'rgba(10, 26, 32, 0.72)', color: '#c8dfe5' }}
               >
-                Hand overlay ready
+                {t('patient.overlayReady')}
               </span>
             </div>
 
-            {/* Hand Landmark Overlay Placeholder */}
             <div className="flex flex-col items-center justify-center px-6 pt-12 pb-8 text-center">
               {cameraError ? (
                 <div className="space-y-3 max-w-sm">
                   <AlertCircle size={48} className="mx-auto text-red-400" aria-hidden="true" />
-                  <p className="text-[20px] font-semibold">Camera unavailable</p>
-                  <p className="text-[16px] opacity-80">
-                    Use the large buttons below to send your request.
-                  </p>
+                  <p className="text-[20px] font-semibold">{t('patient.cameraUnavailable')}</p>
+                  <p className="text-[16px] opacity-80">{t('patient.useButtonsFallback')}</p>
                 </div>
               ) : (
                 <>
@@ -258,7 +243,7 @@ export function PatientView({
                       className="mt-2 text-[17px] font-medium px-4 py-1.5 rounded-full"
                       style={{ backgroundColor: 'rgba(10, 26, 32, 0.65)', color: '#d7ebef' }}
                     >
-                      Place one hand inside the frame
+                      {t('patient.placeHand')}
                     </p>
                   )}
                 </>
@@ -305,10 +290,10 @@ export function PatientView({
                   className="text-[30px] sm:text-[34px] font-bold leading-tight"
                   style={{ color: 'var(--text-primary)' }}
                 >
-                  No hand detected
+                  {t('patient.noHand')}
                 </p>
                 <p className="text-[19px]" style={{ color: 'var(--text-secondary)' }}>
-                  Lift your hand gently in front of the camera, or tap a request button below.
+                  {t('patient.noHandDesc')}
                 </p>
               </div>
             </>
@@ -322,7 +307,7 @@ export function PatientView({
                 strokeWidth={11}
                 color="var(--status-pending-border)"
                 trackColor="var(--bg-surface)"
-                label="Holding gesture steady"
+                label={t('patient.holdSteady')}
               >
                 <div style={{ color: 'var(--status-pending-fg)' }}>
                   <GestureIcon type={activeGesture?.iconKey || 'assistance'} size={54} />
@@ -333,10 +318,12 @@ export function PatientView({
                   className="text-[32px] sm:text-[36px] font-bold leading-tight"
                   style={{ color: 'var(--status-pending-fg)' }}
                 >
-                  Hold steady...
+                  {t('patient.holdSteady')}
                 </p>
                 <p className="text-[19px] font-medium" style={{ color: 'var(--text-primary)' }}>
-                  {activeGesture?.name ? `Seeing "${activeGesture.name}"` : 'Keep your hand still'}
+                  {activeGesture?.id
+                    ? t('patient.seeingGesture', { name: getGestureName(activeGesture) })
+                    : t('patient.keepStill')}
                 </p>
               </div>
             </>
@@ -346,10 +333,7 @@ export function PatientView({
             <>
               <div
                 className="w-28 h-28 rounded-full flex items-center justify-center cg-check-pop"
-                style={{
-                  backgroundColor: 'var(--status-ack-border)',
-                  color: '#ffffff',
-                }}
+                style={{ backgroundColor: 'var(--status-ack-border)', color: '#ffffff' }}
               >
                 <CheckCircle2 size={62} strokeWidth={2.4} aria-hidden="true" />
               </div>
@@ -358,13 +342,13 @@ export function PatientView({
                   className="text-[32px] sm:text-[36px] font-bold leading-tight"
                   style={{ color: 'var(--status-ack-fg)' }}
                 >
-                  Request sent
+                  {t('patient.requestSent')}
                 </p>
                 <p className="text-[20px] font-semibold" style={{ color: 'var(--text-primary)' }}>
                   {sentMessage}
                 </p>
                 <p className="text-[17px]" style={{ color: 'var(--text-secondary)' }}>
-                  A caregiver has been notified.
+                  {t('patient.caregiverNotified')}
                 </p>
               </div>
             </>
@@ -372,14 +356,14 @@ export function PatientView({
         </div>
       </section>
 
-      {/* FIVE Very Large Manual Request Buttons (always visible fallback) */}
+      {/* FIVE Very Large Manual Request Buttons */}
       <section aria-labelledby="manual-requests-heading" className="space-y-4">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h2 id="manual-requests-heading" className="text-[22px] font-bold" style={{ color: 'var(--text-primary)' }}>
-            Quick request buttons
+            {t('patient.quickButtonsTitle')}
           </h2>
           <p className="text-[16px]" style={{ color: 'var(--text-secondary)' }}>
-            Tap anytime if gestures are tiring or camera is off.
+            {t('patient.quickButtonsDesc')}
           </p>
         </div>
 
@@ -420,7 +404,7 @@ export function PatientView({
                   <GestureIcon type={req.id} size={36} />
                 </span>
                 <span className="text-[20px] font-bold leading-snug" style={{ color: 'var(--text-primary)' }}>
-                  {req.label}
+                  {getReqLabel(req.id)}
                 </span>
               </button>
             )
@@ -432,16 +416,15 @@ export function PatientView({
       <section aria-labelledby="gesture-guide-heading" className="space-y-4">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h2 id="gesture-guide-heading" className="text-[22px] font-bold" style={{ color: 'var(--text-primary)' }}>
-            Hand gesture guide
+            {t('patient.guideTitle')}
           </h2>
           <p className="text-[16px]" style={{ color: 'var(--text-secondary)' }}>
-            Click any card to preview a gesture hold.
+            {t('patient.guideDesc')}
           </p>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {gestures.map((gesture) => {
-            const reqMeta = getRequestMeta(gesture.mappedRequestId)
             const isNeutral = gesture.mappedRequestId === 'neutral'
             const isCurrent = activeGesture?.id === gesture.id && detectionState === 'holding'
             return (
@@ -467,7 +450,7 @@ export function PatientView({
                 <div className="min-w-0 space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="text-[18px] font-bold" style={{ color: 'var(--text-primary)' }}>
-                      {gesture.name}
+                      {getGestureName(gesture)}
                     </span>
                     <span
                       className="text-[13px] font-semibold px-2.5 py-0.5 rounded-full"
@@ -476,11 +459,11 @@ export function PatientView({
                         color: isNeutral ? 'var(--status-neutral-fg)' : 'var(--text-secondary)',
                       }}
                     >
-                      {reqMeta.label}
+                      {getReqLabel(gesture.mappedRequestId)}
                     </span>
                   </div>
                   <p className="text-[16px] leading-snug" style={{ color: 'var(--text-secondary)' }}>
-                    {gesture.hint}
+                    {getGestureHint(gesture)}
                   </p>
                 </div>
               </button>
@@ -489,8 +472,8 @@ export function PatientView({
         </div>
       </section>
 
-      {/* Subtle Prototype Simulation Bar (for reviewer testing without cluttering patient view) */}
-      <section className="cg-card-subtle overflow-hidden" aria-label="Prototype simulation controls">
+      {/* Collapsible Prototype Simulation Bar */}
+      <section className="cg-card-subtle overflow-hidden" aria-label={t('patient.simTitle')}>
         <button
           type="button"
           onClick={() => setShowSimControls((s) => !s)}
@@ -500,7 +483,7 @@ export function PatientView({
         >
           <span className="inline-flex items-center gap-2">
             <SlidersHorizontal size={18} aria-hidden="true" />
-            Prototype Simulation Controls (UI Demo Only)
+            {t('patient.simTitle')}
           </span>
           {showSimControls ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
         </button>
@@ -508,7 +491,7 @@ export function PatientView({
         {showSimControls && (
           <div className="px-5 pb-5 pt-2 border-t flex flex-wrap items-center gap-3" style={{ borderColor: 'var(--border-default)' }}>
             <label className="text-[15px] font-medium" style={{ color: 'var(--text-secondary)' }} htmlFor="sim-gesture">
-              Gesture to simulate:
+              {t('patient.simGestureLabel')}
             </label>
             <select
               id="sim-gesture"
@@ -525,7 +508,7 @@ export function PatientView({
                 .filter((g) => g.mappedRequestId !== 'neutral')
                 .map((g) => (
                   <option key={g.id} value={g.id}>
-                    {g.name} → {getRequestMeta(g.mappedRequestId).label}
+                    {getGestureName(g)} → {getReqLabel(g.mappedRequestId)}
                   </option>
                 ))}
             </select>
@@ -536,7 +519,7 @@ export function PatientView({
               className="cg-btn-primary inline-flex items-center gap-2 px-5 py-2.5 min-h-[48px] text-[16px]"
             >
               <Play size={17} aria-hidden="true" />
-              <span>Simulate hold</span>
+              <span>{t('patient.simHoldBtn')}</span>
             </button>
 
             <button
@@ -547,7 +530,7 @@ export function PatientView({
               }}
               className="cg-btn-secondary px-4 py-2.5 min-h-[48px] text-[15px]"
             >
-              {cameraError ? 'Clear camera error' : 'Test camera error'}
+              {cameraError ? t('patient.clearCameraError') : t('patient.testCameraError')}
             </button>
 
             <button
@@ -558,7 +541,7 @@ export function PatientView({
               }}
               className="cg-btn-secondary px-4 py-2.5 min-h-[48px] text-[15px]"
             >
-              {modelError ? 'Clear model error' : 'Test model error'}
+              {modelError ? t('patient.clearModelError') : t('patient.testModelError')}
             </button>
 
             <button
@@ -570,16 +553,15 @@ export function PatientView({
               className="cg-btn-secondary inline-flex items-center gap-2 px-4 py-2.5 min-h-[48px] text-[15px]"
             >
               <Loader2 size={16} aria-hidden="true" />
-              <span>Preview skeleton</span>
+              <span>{t('patient.previewSkeleton')}</span>
             </button>
           </div>
         )}
       </section>
 
-      {/* Required patient footer disclaimer */}
       <footer className="text-center pt-2 pb-4">
         <p className="text-[15px] font-medium" style={{ color: 'var(--text-muted)' }}>
-          Prototype for basic communication only. Not for emergencies.
+          {t('common.footerDisclaimer')}
         </p>
       </footer>
     </div>

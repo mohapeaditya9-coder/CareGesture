@@ -13,42 +13,42 @@ import {
 /**
  * StatusChip — Always combines colour + icon + clear text (never colour alone).
  */
-export function StatusChip({ status, labelOverride, size = 'md', className = '' }) {
+export function StatusChip({ status, labelOverride, size = 'md', className = '', t }) {
   const configs = {
     pending: {
       fg: 'var(--status-pending-fg)',
       bg: 'var(--status-pending-bg)',
       border: 'var(--status-pending-border)',
       Icon: Clock,
-      label: 'Pending',
+      label: t ? t('status.pending') : 'Pending',
     },
     reminder: {
       fg: 'var(--status-pending-fg)',
       bg: 'var(--status-pending-bg)',
       border: 'var(--status-pending-border)',
       Icon: Clock,
-      label: 'Reminder',
+      label: t ? t('status.reminder') : 'Reminder',
     },
     acknowledged: {
       fg: 'var(--status-ack-fg)',
       bg: 'var(--status-ack-bg)',
       border: 'var(--status-ack-border)',
       Icon: CheckCircle2,
-      label: 'Acknowledged',
+      label: t ? t('status.acknowledged') : 'Acknowledged',
     },
     overdue: {
       fg: 'var(--status-overdue-fg)',
       bg: 'var(--status-overdue-bg)',
       border: 'var(--status-overdue-border)',
       Icon: AlertTriangle,
-      label: 'Overdue',
+      label: t ? t('status.overdue') : 'Overdue',
     },
     neutral: {
       fg: 'var(--status-neutral-fg)',
       bg: 'var(--status-neutral-bg)',
       border: 'var(--status-neutral-border)',
       Icon: Hand,
-      label: 'Idle',
+      label: t ? t('status.neutral') : 'Idle',
     },
   }
 
@@ -74,7 +74,7 @@ export function StatusChip({ status, labelOverride, size = 'md', className = '' 
 /**
  * SourceBadge — Shows whether a request came from a Hand Gesture or Manual button.
  */
-export function SourceBadge({ source }) {
+export function SourceBadge({ source, t }) {
   const isGesture = source === 'Gesture'
   const Icon = isGesture ? Hand : Smartphone
   return (
@@ -87,7 +87,7 @@ export function SourceBadge({ source }) {
       }}
     >
       <Icon size={15} strokeWidth={2.1} aria-hidden="true" />
-      <span>{source}</span>
+      <span>{t ? t(`source.${source}`) : source}</span>
     </span>
   )
 }
@@ -204,21 +204,23 @@ export function EmptyState({ icon: Icon = CheckCircle2, title, description, acti
 /**
  * ErrorBanner — Clear accessible error states (camera not found, model not loaded).
  */
-export function ErrorBanner({ type = 'camera', onRetry, onDismiss }) {
+export function ErrorBanner({ type = 'camera', onRetry, onDismiss, t }) {
   const configs = {
     camera: {
       Icon: CameraOff,
-      title: 'Camera not found',
-      message:
-        'We could not connect to a webcam. You can still use the large request buttons below at any time.',
-      action: 'Retry camera check',
+      title: t ? t('common.cameraErrorTitle') : 'Camera not found',
+      message: t
+        ? t('common.cameraErrorMsg')
+        : 'We could not connect to a webcam. You can still use the large request buttons below at any time.',
+      action: t ? t('common.cameraRetry') : 'Retry camera check',
     },
     model: {
       Icon: Cpu,
-      title: 'Gesture recognition model not loaded',
-      message:
-        'Hand-gesture detection is paused in this prototype state. Manual request buttons remain ready to use.',
-      action: 'Reload model',
+      title: t ? t('common.modelErrorTitle') : 'Gesture recognition model not loaded',
+      message: t
+        ? t('common.modelErrorMsg')
+        : 'Hand-gesture detection is paused in this prototype state. Manual request buttons remain ready to use.',
+      action: t ? t('common.modelRetry') : 'Reload model',
     },
   }
   const cfg = configs[type] || configs.camera
@@ -263,7 +265,7 @@ export function ErrorBanner({ type = 'camera', onRetry, onDismiss }) {
             className="px-3 py-2.5 min-h-[48px] rounded-xl font-medium underline text-[16px]"
             style={{ color: 'var(--text-primary)' }}
           >
-            Dismiss
+            {t ? t('common.dismiss') : 'Dismiss'}
           </button>
         )}
       </div>
@@ -274,7 +276,7 @@ export function ErrorBanner({ type = 'camera', onRetry, onDismiss }) {
 /**
  * SampleDataBadge — Explicit label required on all Model Results numbers.
  */
-export function SampleDataBadge({ className = '' }) {
+export function SampleDataBadge({ className = '', t }) {
   return (
     <span
       className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[13px] font-semibold border whitespace-nowrap ${className}`}
@@ -285,7 +287,7 @@ export function SampleDataBadge({ className = '' }) {
       }}
     >
       <Sparkles size={13} aria-hidden="true" />
-      sample data
+      {t ? t('common.sampleData') : 'sample data'}
     </span>
   )
 }

@@ -20,16 +20,7 @@ import {
 import { formatClockTime, formatRelativeTime } from '../data/mockData'
 
 /**
- * Screen 2: Caregiver Dashboard
- * --------------------------------------------------------------------------
- * Designed to be understood in two seconds from across a room:
- * - Header summary counters: Pending, Acknowledged today, Overdue
- * - Sound/speech toggle (Web Speech API) + mute control
- * - Live request queue cards ordered by urgency then newest
- * - Escalation ladder: Normal -> Highlighted (Reminder) -> Gently Pulsing (Overdue)
- * - Prominent Acknowledge button with one-click Undo toast (handled in App)
- * - Calm empty state: "No requests. All patients are comfortable."
- *
+ * Screen 2: Caregiver Dashboard (Multilingual)
  * BACKEND_HOOK: Subscribe to WebSocket / polling endpoint for live requests,
  * and POST /api/requests/{id}/acknowledge when the caregiver clicks Acknowledge.
  */
@@ -38,19 +29,19 @@ export function CaregiverDashboard({
   acknowledgedTodayCount,
   speechEnabled,
   muted,
+  t,
   onToggleSpeech,
   onToggleMute,
   onAcknowledge,
   onSimulateOverdue,
   onSpeakText,
-  tick, // forces live "x min ago" refresh
+  tick,
 }) {
   const [isLoading, setIsLoading] = useState(false)
 
   const pendingCount = queue.length
   const overdueCount = queue.filter((r) => r.escalationLevel >= 2).length
 
-  // Sort most urgent first, then newest first
   const sortedQueue = useMemo(() => {
     return [...queue].sort((a, b) => {
       if (b.escalationLevel !== a.escalationLevel) {
@@ -63,19 +54,17 @@ export function CaregiverDashboard({
 
   return (
     <div className="space-y-6">
-      {/* Header + audio controls */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
           <h1 className="text-[28px] sm:text-[32px] font-bold tracking-tight" style={{ color: 'var(--text-primary)' }}>
-            Caregiver Dashboard
+            {t('caregiver.title')}
           </h1>
           <p className="text-[18px]" style={{ color: 'var(--text-secondary)' }}>
-            Live queue sorted by urgency and arrival time.
+            {t('caregiver.subtitle')}
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
-          {/* Speech aloud toggle */}
           <button
             type="button"
             onClick={onToggleSpeech}
@@ -88,15 +77,14 @@ export function CaregiverDashboard({
             }}
           >
             <Bell size={18} aria-hidden="true" />
-            <span>Speak requests: {speechEnabled ? 'On' : 'Off'}</span>
+            <span>{speechEnabled ? t('caregiver.speakOn') : t('caregiver.speakOff')}</span>
           </button>
 
-          {/* Mute toggle */}
           <button
             type="button"
             onClick={onToggleMute}
             aria-pressed={muted}
-            aria-label={muted ? 'Unmute alerts' : 'Mute alerts'}
+            aria-label={muted ? t('caregiver.soundOn') : t('caregiver.muted')}
             className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[48px] rounded-xl font-semibold text-[16px] border transition-colors"
             style={{
               backgroundColor: muted ? 'var(--status-neutral-bg)' : 'var(--bg-surface)',
@@ -105,34 +93,24 @@ export function CaregiverDashboard({
             }}
           >
             {muted ? <VolumeX size={18} aria-hidden="true" /> : <Volume2 size={18} aria-hidden="true" />}
-            <span>{muted ? 'Muted' : 'Sound on'}</span>
+            <span>{muted ? t('caregiver.muted') : t('caregiver.soundOn')}</span>
           </button>
         </div>
       </div>
 
-      {/* Glanceable Summary Counters */}
-      <section
-        className="grid grid-cols-1 sm:grid-cols-3 gap-4"
-        aria-label="Request summary counters"
-      >
+      <section className="grid grid-cols-1 sm:grid-cols-3 gap-4" aria-label={t('caregiver.title')}>
         <div className="cg-card p-5 flex items-center gap-4">
           <div
             className="w-14 h-14 rounded-2xl flex items-center justify-center shrink-0"
-            style={{
-              backgroundColor: 'var(--status-pending-bg)',
-              color: 'var(--status-pending-fg)',
-            }}
+            style={{ backgroundColor: 'var(--status-pending-bg)', color: 'var(--status-pending-fg)' }}
           >
             <Clock size={28} strokeWidth={2.2} aria-hidden="true" />
           </div>
           <div>
             <p className="text-[15px] font-semibold" style={{ color: 'var(--text-secondary)' }}>
-              Pending
+              {t('caregiver.pendingLabel')}
             </p>
-            <p
-              className="text-[36px] font-bold leading-none mt-1 tabular-nums"
-              style={{ color: 'var(--text-primary)' }}
-            >
+            <p className="text-[36px] font-bold leading-none mt-1 tabular-nums" style={{ color: 'var(--text-primary)' }}>
               {pendingCount}
             </p>
           </div>
@@ -141,21 +119,15 @@ export function CaregiverDashboard({
         <div className="cg-card p-5 flex items-center gap-4">
           <div
             className="w-14 h-14 rounded-2xl flex items-center justify-center shrink-0"
-            style={{
-              backgroundColor: 'var(--status-ack-bg)',
-              color: 'var(--status-ack-fg)',
-            }}
+            style={{ backgroundColor: 'var(--status-ack-bg)', color: 'var(--status-ack-fg)' }}
           >
             <CheckCircle2 size={28} strokeWidth={2.2} aria-hidden="true" />
           </div>
           <div>
             <p className="text-[15px] font-semibold" style={{ color: 'var(--text-secondary)' }}>
-              Acknowledged today
+              {t('caregiver.ackTodayLabel')}
             </p>
-            <p
-              className="text-[36px] font-bold leading-none mt-1 tabular-nums"
-              style={{ color: 'var(--text-primary)' }}
-            >
+            <p className="text-[36px] font-bold leading-none mt-1 tabular-nums" style={{ color: 'var(--text-primary)' }}>
               {acknowledgedTodayCount}
             </p>
           </div>
@@ -179,13 +151,11 @@ export function CaregiverDashboard({
           </div>
           <div>
             <p className="text-[15px] font-semibold" style={{ color: 'var(--text-secondary)' }}>
-              Overdue
+              {t('caregiver.overdueLabel')}
             </p>
             <p
               className="text-[36px] font-bold leading-none mt-1 tabular-nums"
-              style={{
-                color: overdueCount > 0 ? 'var(--status-overdue-fg)' : 'var(--text-primary)',
-              }}
+              style={{ color: overdueCount > 0 ? 'var(--status-overdue-fg)' : 'var(--text-primary)' }}
             >
               {overdueCount}
             </p>
@@ -193,14 +163,13 @@ export function CaregiverDashboard({
         </div>
       </section>
 
-      {/* Queue section toolbar + demo escalation trigger */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-3">
           <h2 className="text-[22px] font-bold" style={{ color: 'var(--text-primary)' }}>
-            Live request queue
+            {t('caregiver.queueTitle')}
           </h2>
           <span className="text-[15px]" style={{ color: 'var(--text-muted)' }}>
-            Escalation: Normal → Reminder → Overdue
+            {t('caregiver.escalationHint')}
           </span>
         </div>
 
@@ -211,7 +180,7 @@ export function CaregiverDashboard({
             className="cg-btn-secondary inline-flex items-center gap-2 px-4 py-2.5 min-h-[48px] text-[15px]"
           >
             <Zap size={17} aria-hidden="true" />
-            <span>Simulate escalating request</span>
+            <span>{t('caregiver.simOverdueBtn')}</span>
           </button>
 
           <button
@@ -223,12 +192,11 @@ export function CaregiverDashboard({
             className="cg-btn-secondary inline-flex items-center gap-2 px-4 py-2.5 min-h-[48px] text-[15px]"
           >
             <Loader2 size={16} aria-hidden="true" />
-            <span>Skeleton preview</span>
+            <span>{t('caregiver.skeletonBtn')}</span>
           </button>
         </div>
       </div>
 
-      {/* Queue cards */}
       {isLoading ? (
         <div className="space-y-4">
           <SkeletonCard lines={3} />
@@ -237,9 +205,9 @@ export function CaregiverDashboard({
       ) : sortedQueue.length === 0 ? (
         <EmptyState
           icon={CheckCircle2}
-          title="No requests. All patients are comfortable."
-          description="New hand-gesture or manual requests will appear here immediately."
-          actionLabel="Simulate a demo request"
+          title={t('caregiver.emptyTitle')}
+          description={t('caregiver.emptyDesc')}
+          actionLabel={t('caregiver.emptyAction')}
           onAction={onSimulateOverdue}
         />
       ) : (
@@ -248,6 +216,7 @@ export function CaregiverDashboard({
             const level = req.escalationLevel || 0
             const isOverdue = level >= 2
             const isReminder = level === 1
+            const displayText = t(`requests.${req.requestType}.text`)
 
             const cardBorderColor = isOverdue
               ? 'var(--status-overdue-border)'
@@ -275,7 +244,6 @@ export function CaregiverDashboard({
                 }}
               >
                 <div className="flex flex-col md:flex-row md:items-center gap-5">
-                  {/* Gesture Icon */}
                   <div
                     className="w-16 h-16 rounded-2xl flex items-center justify-center shrink-0"
                     style={{
@@ -291,17 +259,14 @@ export function CaregiverDashboard({
                     <GestureIcon type={req.requestType} size={40} />
                   </div>
 
-                  {/* Main Details */}
                   <div className="flex-1 min-w-0 space-y-2.5">
                     <div className="flex flex-wrap items-center gap-2.5">
                       <StatusChip
+                        t={t}
                         status={isOverdue ? 'overdue' : isReminder ? 'reminder' : 'pending'}
                       />
-                      <SourceBadge source={req.source} />
-                      <span
-                        className="text-[15px] font-medium"
-                        style={{ color: 'var(--text-secondary)' }}
-                      >
+                      <SourceBadge t={t} source={req.source} />
+                      <span className="text-[15px] font-medium" style={{ color: 'var(--text-secondary)' }}>
                         {req.room} • {formatClockTime(req.createdAt)} ({formatRelativeTime(req.createdAt)})
                       </span>
                     </div>
@@ -310,29 +275,28 @@ export function CaregiverDashboard({
                       className="text-[22px] sm:text-[24px] font-bold leading-snug"
                       style={{ color: 'var(--text-primary)' }}
                     >
-                      {req.text}
+                      {displayText}
                     </h3>
 
                     {isOverdue && (
                       <p className="text-[15px] font-semibold" style={{ color: 'var(--status-overdue-fg)' }}>
-                        Needs attention — waiting longer than your reminder threshold.
+                        {t('caregiver.overdueNotice')}
                       </p>
                     )}
                     {isReminder && !isOverdue && (
                       <p className="text-[15px] font-medium" style={{ color: 'var(--status-pending-fg)' }}>
-                        Gentle reminder: request is approaching escalation time.
+                        {t('caregiver.reminderNotice')}
                       </p>
                     )}
                   </div>
 
-                  {/* Actions */}
                   <div className="flex items-center gap-2.5 shrink-0 md:flex-col lg:flex-row">
                     {speechEnabled && !muted && (
                       <button
                         type="button"
-                        onClick={() => onSpeakText(req.text)}
-                        aria-label={`Read aloud: ${req.text}`}
-                        title="Read aloud"
+                        onClick={() => onSpeakText(displayText)}
+                        aria-label={`${t('caregiver.readAloud')}: ${displayText}`}
+                        title={t('caregiver.readAloud')}
                         className="cg-btn-secondary w-12 h-[54px] flex items-center justify-center shrink-0"
                       >
                         <Volume2 size={20} aria-hidden="true" />
@@ -345,7 +309,7 @@ export function CaregiverDashboard({
                       className="cg-btn-primary flex-1 md:flex-none inline-flex items-center justify-center gap-2 px-6 py-3 min-h-[54px] text-[18px] whitespace-nowrap"
                     >
                       <Check size={20} strokeWidth={2.5} aria-hidden="true" />
-                      <span>Acknowledge</span>
+                      <span>{t('caregiver.ackBtn')}</span>
                     </button>
                   </div>
                 </div>
@@ -355,25 +319,24 @@ export function CaregiverDashboard({
         </div>
       )}
 
-      {/* Calm legend explaining the escalation ladder */}
       <div
         className="cg-card-subtle p-4 flex flex-wrap items-center gap-x-6 gap-y-2 text-[15px]"
         style={{ color: 'var(--text-secondary)' }}
       >
         <span className="font-semibold" style={{ color: 'var(--text-primary)' }}>
-          Escalation ladder:
+          {t('caregiver.legendTitle')}
         </span>
         <span className="inline-flex items-center gap-2">
           <span className="w-3 h-3 rounded-sm" style={{ backgroundColor: 'var(--border-strong)' }} />
-          Normal card
+          {t('caregiver.legendNormal')}
         </span>
         <span className="inline-flex items-center gap-2">
           <span className="w-3 h-3 rounded-sm" style={{ backgroundColor: 'var(--status-pending-border)' }} />
-          Highlighted reminder
+          {t('caregiver.legendReminder')}
         </span>
         <span className="inline-flex items-center gap-2">
           <span className="w-3 h-3 rounded-sm" style={{ backgroundColor: 'var(--status-overdue-border)' }} />
-          Gentle pulse when overdue (respects reduced motion)
+          {t('caregiver.legendOverdue')}
         </span>
       </div>
     </div>

@@ -18,15 +18,11 @@ import {
 } from '../data/mockData'
 
 /**
- * Screen 3: Request History
- * --------------------------------------------------------------------------
- * Filterable, searchable, sortable log of completed and escalated requests.
- * Collapses cleanly into stacked cards on mobile viewports (< 768px).
- *
- * BACKEND_HOOK: Replace `history` prop filtering/sorting with paginated
+ * Screen 3: Request History (Multilingual)
+ * BACKEND_HOOK: Replace `history` filtering/sorting with paginated
  * GET /api/history?status=&type=&range=&q= queries and server-side CSV export.
  */
-export function RequestHistory({ history, onExportCsv }) {
+export function RequestHistory({ history, t, onExportCsv }) {
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState('all')
   const [typeFilter, setTypeFilter] = useState('all')
@@ -67,8 +63,10 @@ export function RequestHistory({ history, onExportCsv }) {
         }
         if (search.trim()) {
           const q = search.trim().toLowerCase()
+          const localizedText = t(`requests.${item.requestType}.text`).toLowerCase()
           return (
             item.text.toLowerCase().includes(q) ||
+            localizedText.includes(q) ||
             item.source.toLowerCase().includes(q) ||
             item.requestType.toLowerCase().includes(q) ||
             item.room.toLowerCase().includes(q)
@@ -80,7 +78,7 @@ export function RequestHistory({ history, onExportCsv }) {
         const dir = sortConfig.dir === 'asc' ? 1 : -1
         switch (sortConfig.key) {
           case 'text':
-            return a.text.localeCompare(b.text) * dir
+            return t(`requests.${a.requestType}.text`).localeCompare(t(`requests.${b.requestType}.text`)) * dir
           case 'source':
             return a.source.localeCompare(b.source) * dir
           case 'acknowledgedAt':
@@ -92,7 +90,7 @@ export function RequestHistory({ history, onExportCsv }) {
             return (new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()) * dir
         }
       })
-  }, [history, search, statusFilter, typeFilter, dateRange, sortConfig])
+  }, [history, search, statusFilter, typeFilter, dateRange, sortConfig, t])
 
   const hasActiveFilters =
     search.trim() !== '' || statusFilter !== 'all' || typeFilter !== 'all' || dateRange !== 'all'
@@ -106,14 +104,13 @@ export function RequestHistory({ history, onExportCsv }) {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-[28px] sm:text-[32px] font-bold tracking-tight" style={{ color: 'var(--text-primary)' }}>
-            Request History
+            {t('history.title')}
           </h1>
           <p className="text-[18px]" style={{ color: 'var(--text-secondary)' }}>
-            Review past requests, sources, and caregiver response times.
+            {t('history.subtitle')}
           </p>
         </div>
 
@@ -123,17 +120,15 @@ export function RequestHistory({ history, onExportCsv }) {
           className="cg-btn-primary inline-flex items-center justify-center gap-2 px-5 py-3 min-h-[52px] text-[17px] self-start sm:self-auto"
         >
           <Download size={19} aria-hidden="true" />
-          <span>Export as CSV</span>
+          <span>{t('history.exportCsv')}</span>
         </button>
       </div>
 
-      {/* Filters toolbar */}
-      <section className="cg-card p-4 sm:p-5 space-y-4" aria-label="Filter request history">
+      <section className="cg-card p-4 sm:p-5 space-y-4" aria-label={t('history.title')}>
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-12 gap-3">
-          {/* Search */}
           <div className="xl:col-span-4 relative">
             <label htmlFor="history-search" className="sr-only">
-              Search requests
+              {t('history.searchPlaceholder')}
             </label>
             <Search
               size={19}
@@ -146,7 +141,7 @@ export function RequestHistory({ history, onExportCsv }) {
               type="search"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search requests or source..."
+              placeholder={t('history.searchPlaceholder')}
               className="w-full pl-11 pr-4 py-2.5 min-h-[50px] rounded-xl border text-[16px]"
               style={{
                 backgroundColor: 'var(--bg-subtle)',
@@ -156,13 +151,10 @@ export function RequestHistory({ history, onExportCsv }) {
             />
           </div>
 
-          {/* Status filter */}
           <div className="xl:col-span-3">
-            <label htmlFor="history-status" className="sr-only">
-              Filter by status
-            </label>
             <select
               id="history-status"
+              aria-label={t('history.colStatus')}
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
               className="w-full px-3.5 py-2.5 min-h-[50px] rounded-xl border text-[16px]"
@@ -172,19 +164,16 @@ export function RequestHistory({ history, onExportCsv }) {
                 borderColor: 'var(--border-default)',
               }}
             >
-              <option value="all">All statuses</option>
-              <option value="acknowledged">Acknowledged</option>
-              <option value="overdue">Escalated / Overdue</option>
+              <option value="all">{t('history.allStatuses')}</option>
+              <option value="acknowledged">{t('history.statusAck')}</option>
+              <option value="overdue">{t('history.statusOverdue')}</option>
             </select>
           </div>
 
-          {/* Type filter */}
           <div className="xl:col-span-3">
-            <label htmlFor="history-type" className="sr-only">
-              Filter by request type
-            </label>
             <select
               id="history-type"
+              aria-label={t('history.allTypes')}
               value={typeFilter}
               onChange={(e) => setTypeFilter(e.target.value)}
               className="w-full px-3.5 py-2.5 min-h-[50px] rounded-xl border text-[16px]"
@@ -194,22 +183,19 @@ export function RequestHistory({ history, onExportCsv }) {
                 borderColor: 'var(--border-default)',
               }}
             >
-              <option value="all">All request types</option>
-              {REQUEST_TYPES.filter((t) => t.id !== 'neutral').map((t) => (
-                <option key={t.id} value={t.id}>
-                  {t.label}
+              <option value="all">{t('history.allTypes')}</option>
+              {REQUEST_TYPES.filter((rt) => rt.id !== 'neutral').map((rt) => (
+                <option key={rt.id} value={rt.id}>
+                  {t(`requests.${rt.id}.label`)}
                 </option>
               ))}
             </select>
           </div>
 
-          {/* Date range */}
           <div className="xl:col-span-2">
-            <label htmlFor="history-date" className="sr-only">
-              Filter by date range
-            </label>
             <select
               id="history-date"
+              aria-label={t('history.allDates')}
               value={dateRange}
               onChange={(e) => setDateRange(e.target.value)}
               className="w-full px-3.5 py-2.5 min-h-[50px] rounded-xl border text-[16px]"
@@ -219,10 +205,10 @@ export function RequestHistory({ history, onExportCsv }) {
                 borderColor: 'var(--border-default)',
               }}
             >
-              <option value="all">All dates</option>
-              <option value="today">Today</option>
-              <option value="7d">Last 7 days</option>
-              <option value="30d">Last 30 days</option>
+              <option value="all">{t('history.allDates')}</option>
+              <option value="today">{t('history.today')}</option>
+              <option value="7d">{t('history.last7')}</option>
+              <option value="30d">{t('history.last30')}</option>
             </select>
           </div>
         </div>
@@ -230,8 +216,7 @@ export function RequestHistory({ history, onExportCsv }) {
         <div className="flex flex-wrap items-center justify-between gap-2 text-[15px]" style={{ color: 'var(--text-secondary)' }}>
           <span className="inline-flex items-center gap-1.5">
             <Filter size={16} aria-hidden="true" />
-            Showing <strong style={{ color: 'var(--text-primary)' }}>{filteredAndSorted.length}</strong> of{' '}
-            {history.length} mock records
+            {t('history.showing', { count: filteredAndSorted.length, total: history.length })}
           </span>
           {hasActiveFilters && (
             <button
@@ -241,24 +226,22 @@ export function RequestHistory({ history, onExportCsv }) {
               style={{ backgroundColor: 'var(--brand-tint)', color: 'var(--brand-primary)' }}
             >
               <RotateCcw size={15} aria-hidden="true" />
-              Reset filters
+              {t('history.resetFilters')}
             </button>
           )}
         </div>
       </section>
 
-      {/* Results: Desktop Table / Mobile Stacked Cards */}
       {filteredAndSorted.length === 0 ? (
         <EmptyState
           icon={History}
-          title="No matching requests"
-          description="Try clearing a filter or searching with another keyword."
-          actionLabel="Reset filters"
+          title={t('history.emptyTitle')}
+          description={t('history.emptyDesc')}
+          actionLabel={t('history.resetFilters')}
           onAction={resetFilters}
         />
       ) : (
         <>
-          {/* Tablet & Desktop Table */}
           <div className="hidden md:block cg-card overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
@@ -277,7 +260,7 @@ export function RequestHistory({ history, onExportCsv }) {
                         onClick={() => toggleSort('text')}
                         className="inline-flex items-center gap-1.5 hover:opacity-80 font-semibold"
                       >
-                        Request {renderSortIcon('text')}
+                        {t('history.colRequest')} {renderSortIcon('text')}
                       </button>
                     </th>
                     <th className="py-4 px-4">
@@ -286,17 +269,17 @@ export function RequestHistory({ history, onExportCsv }) {
                         onClick={() => toggleSort('source')}
                         className="inline-flex items-center gap-1.5 hover:opacity-80 font-semibold"
                       >
-                        Source {renderSortIcon('source')}
+                        {t('history.colSource')} {renderSortIcon('source')}
                       </button>
                     </th>
-                    <th className="py-4 px-4">Status</th>
+                    <th className="py-4 px-4">{t('history.colStatus')}</th>
                     <th className="py-4 px-4">
                       <button
                         type="button"
                         onClick={() => toggleSort('createdAt')}
                         className="inline-flex items-center gap-1.5 hover:opacity-80 font-semibold"
                       >
-                        Created {renderSortIcon('createdAt')}
+                        {t('history.colCreated')} {renderSortIcon('createdAt')}
                       </button>
                     </th>
                     <th className="py-4 px-4">
@@ -305,7 +288,7 @@ export function RequestHistory({ history, onExportCsv }) {
                         onClick={() => toggleSort('acknowledgedAt')}
                         className="inline-flex items-center gap-1.5 hover:opacity-80 font-semibold"
                       >
-                        Acknowledged {renderSortIcon('acknowledgedAt')}
+                        {t('history.colAck')} {renderSortIcon('acknowledgedAt')}
                       </button>
                     </th>
                     <th className="py-4 px-5 text-right">
@@ -314,7 +297,7 @@ export function RequestHistory({ history, onExportCsv }) {
                         onClick={() => toggleSort('responseTimeSec')}
                         className="inline-flex items-center gap-1.5 hover:opacity-80 font-semibold"
                       >
-                        Response time {renderSortIcon('responseTimeSec')}
+                        {t('history.colResponse')} {renderSortIcon('responseTimeSec')}
                       </button>
                     </th>
                   </tr>
@@ -336,7 +319,7 @@ export function RequestHistory({ history, onExportCsv }) {
                           </div>
                           <div>
                             <p className="text-[17px] font-semibold" style={{ color: 'var(--text-primary)' }}>
-                              {item.text}
+                              {t(`requests.${item.requestType}.text`)}
                             </p>
                             <p className="text-[14px]" style={{ color: 'var(--text-muted)' }}>
                               {item.room}
@@ -345,13 +328,16 @@ export function RequestHistory({ history, onExportCsv }) {
                         </div>
                       </td>
                       <td className="py-4 px-4">
-                        <SourceBadge source={item.source} />
+                        <SourceBadge t={t} source={item.source} />
                       </td>
                       <td className="py-4 px-4">
                         <StatusChip
+                          t={t}
                           size="sm"
                           status={item.status === 'overdue' ? 'overdue' : 'acknowledged'}
-                          labelOverride={item.status === 'overdue' ? 'Was Overdue' : 'Acknowledged'}
+                          labelOverride={
+                            item.status === 'overdue' ? t('status.wasOverdue') : t('status.acknowledged')
+                          }
                         />
                       </td>
                       <td className="py-4 px-4 text-[16px] whitespace-nowrap" style={{ color: 'var(--text-secondary)' }}>
@@ -363,10 +349,7 @@ export function RequestHistory({ history, onExportCsv }) {
                       <td
                         className="py-4 px-5 text-right text-[17px] font-semibold tabular-nums whitespace-nowrap"
                         style={{
-                          color:
-                            item.status === 'overdue'
-                              ? 'var(--status-overdue-fg)'
-                              : 'var(--text-primary)',
+                          color: item.status === 'overdue' ? 'var(--status-overdue-fg)' : 'var(--text-primary)',
                         }}
                       >
                         {formatDuration(item.responseTimeSec)}
@@ -378,7 +361,6 @@ export function RequestHistory({ history, onExportCsv }) {
             </div>
           </div>
 
-          {/* Mobile Stacked Cards */}
           <div className="md:hidden space-y-3">
             {filteredAndSorted.map((item) => (
               <article key={item.id} className="cg-card p-4 space-y-3">
@@ -391,14 +373,17 @@ export function RequestHistory({ history, onExportCsv }) {
                   </div>
                   <div className="flex-1 min-w-0">
                     <h3 className="text-[18px] font-bold leading-snug" style={{ color: 'var(--text-primary)' }}>
-                      {item.text}
+                      {t(`requests.${item.requestType}.text`)}
                     </h3>
                     <div className="flex flex-wrap gap-2 mt-2">
-                      <SourceBadge source={item.source} />
+                      <SourceBadge t={t} source={item.source} />
                       <StatusChip
+                        t={t}
                         size="sm"
                         status={item.status === 'overdue' ? 'overdue' : 'acknowledged'}
-                        labelOverride={item.status === 'overdue' ? 'Was Overdue' : 'Acknowledged'}
+                        labelOverride={
+                          item.status === 'overdue' ? t('status.wasOverdue') : t('status.acknowledged')
+                        }
                       />
                     </div>
                   </div>
@@ -408,18 +393,17 @@ export function RequestHistory({ history, onExportCsv }) {
                   style={{ borderColor: 'var(--border-default)' }}
                 >
                   <div>
-                    <dt style={{ color: 'var(--text-muted)' }}>Created</dt>
+                    <dt style={{ color: 'var(--text-muted)' }}>{t('history.colCreated')}</dt>
                     <dd className="font-medium" style={{ color: 'var(--text-primary)' }}>
                       {formatDateTime(item.createdAt)}
                     </dd>
                   </div>
                   <div>
-                    <dt style={{ color: 'var(--text-muted)' }}>Response time</dt>
+                    <dt style={{ color: 'var(--text-muted)' }}>{t('history.colResponse')}</dt>
                     <dd
                       className="font-semibold tabular-nums"
                       style={{
-                        color:
-                          item.status === 'overdue' ? 'var(--status-overdue-fg)' : 'var(--text-primary)',
+                        color: item.status === 'overdue' ? 'var(--status-overdue-fg)' : 'var(--text-primary)',
                       }}
                     >
                       {formatDuration(item.responseTimeSec)}
