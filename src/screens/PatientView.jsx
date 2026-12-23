@@ -520,7 +520,7 @@ export function PatientView({
               backgroundColor: 'var(--camera-bg)',
               color: 'var(--camera-fg)',
               backgroundImage:
-                'radial-gradient(circle at 50% 45%, rgba(69,192,205,0.16), transparent 62%)',
+                'radial-gradient(circle at 50% 45%, rgba(125,184,161,0.18), transparent 62%)',
             }}
           >
             {/* Mirrored live webcam video */}
