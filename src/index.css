@@ -1,0 +1,282 @@
+@import "tailwindcss";
+
+/* --------------------------------------------------------------------------
+ * CareGesture Design System Tokens (Light & Dark Themes)
+ * Accessible medical teal/blue palette, WCAG AA+ contrast, 8px spacing grid.
+ * -------------------------------------------------------------------------- */
+:root {
+  color-scheme: light;
+
+  /* Surfaces */
+  --bg-page: #f2f7f8;
+  --bg-surface: #ffffff;
+  --bg-subtle: #e7f0f2;
+  --bg-elevated: #ffffff;
+  --border-default: #c8d9df;
+  --border-strong: #9ab6c0;
+
+  /* Typography */
+  --text-primary: #102a33;
+  --text-secondary: #3b5862;
+  --text-muted: #4d6b75;
+  --text-inverse: #ffffff;
+
+  /* Brand (soft medical teal & blue) */
+  --brand-primary: #0d6e7a;
+  --brand-primary-hover: #095760;
+  --brand-primary-fg: #ffffff;
+  --brand-secondary: #1e6091;
+  --brand-tint: #e0f2f4;
+  --brand-tint-strong: #c8e8ec;
+  --focus-ring: #0d6e7a;
+
+  /* Status tokens (always paired with icon + text) */
+  --status-pending-fg: #8c5200;
+  --status-pending-bg: #fef3d6;
+  --status-pending-border: #d98a0b;
+
+  --status-ack-fg: #146338;
+  --status-ack-bg: #e2f5ea;
+  --status-ack-border: #259659;
+
+  --status-overdue-fg: #9c2222;
+  --status-overdue-bg: #fdecec;
+  --status-overdue-border: #d13b3b;
+
+  --status-neutral-fg: #3f535a;
+  --status-neutral-bg: #ebf0f2;
+  --status-neutral-border: #96a9b0;
+
+  /* Shadows */
+  --shadow-card: 0 2px 10px rgba(16, 42, 51, 0.06), 0 1px 2px rgba(16, 42, 51, 0.04);
+  --shadow-elevated: 0 10px 28px rgba(16, 42, 51, 0.12), 0 2px 6px rgba(16, 42, 51, 0.06);
+
+  /* Camera stage */
+  --camera-bg: #0f242c;
+  --camera-fg: #eaf5f7;
+  --camera-grid: rgba(92, 198, 210, 0.14);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg-page: #0c1519;
+  --bg-surface: #142127;
+  --bg-subtle: #1c2e36;
+  --bg-elevated: #1a2a31;
+  --border-default: #293f49;
+  --border-strong: #415f6c;
+
+  --text-primary: #edf5f7;
+  --text-secondary: #b0c9d1;
+  --text-muted: #93b1ba;
+  --text-inverse: #0a1b21;
+
+  --brand-primary: #45c0cd;
+  --brand-primary-hover: #64ced9;
+  --brand-primary-fg: #071e24;
+  --brand-secondary: #6eb6ec;
+  --brand-tint: #15353d;
+  --brand-tint-strong: #1c4752;
+  --focus-ring: #64ced9;
+
+  --status-pending-fg: #f8c664;
+  --status-pending-bg: #33240a;
+  --status-pending-border: #d99a26;
+
+  --status-ack-fg: #72dba0;
+  --status-ack-bg: #102d1e;
+  --status-ack-border: #34b06c;
+
+  --status-overdue-fg: #f4958c;
+  --status-overdue-bg: #381616;
+  --status-overdue-border: #e05a5a;
+
+  --status-neutral-fg: #bdd0d6;
+  --status-neutral-bg: #1e2d33;
+  --status-neutral-border: #5a727b;
+
+  --shadow-card: 0 2px 14px rgba(0, 0, 0, 0.28), 0 1px 2px rgba(0, 0, 0, 0.2);
+  --shadow-elevated: 0 12px 32px rgba(0, 0, 0, 0.45);
+
+  --camera-bg: #081216;
+  --camera-fg: #e6f4f7;
+  --camera-grid: rgba(69, 192, 205, 0.16);
+}
+
+@layer base {
+  html {
+    font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto,
+      'Helvetica Neue', Arial, sans-serif;
+    font-size: 16px;
+    background-color: var(--bg-page);
+    color: var(--text-primary);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-size: 1.125rem; /* 18px minimum body text */
+    line-height: 1.55;
+    background-color: var(--bg-page);
+    color: var(--text-primary);
+    overflow-x: hidden;
+  }
+
+  /* High-visibility keyboard focus */
+  *:focus-visible {
+    outline: 3px solid var(--focus-ring);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+
+  /* Comfortable range slider styling */
+  input[type="range"] {
+    accent-color: var(--brand-primary);
+    cursor: pointer;
+  }
+}
+
+/* Reusable surface utilities */
+.cg-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: 16px;
+  box-shadow: var(--shadow-card);
+}
+
+.cg-card-subtle {
+  background-color: var(--bg-subtle);
+  border: 1px solid var(--border-default);
+  border-radius: 12px;
+}
+
+.cg-btn-primary {
+  background-color: var(--brand-primary);
+  color: var(--brand-primary-fg);
+  border: 1px solid transparent;
+  border-radius: 12px;
+  font-weight: 600;
+  transition: background-color 150ms ease, transform 120ms ease, box-shadow 150ms ease;
+}
+
+.cg-btn-primary:hover:not(:disabled) {
+  background-color: var(--brand-primary-hover);
+}
+
+.cg-btn-primary:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+.cg-btn-primary:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.cg-btn-secondary {
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+  font-weight: 600;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.cg-btn-secondary:hover:not(:disabled) {
+  background-color: var(--brand-tint);
+  border-color: var(--brand-primary);
+}
+
+.cg-btn-secondary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Gentle escalation pulse for overdue caregiver cards */
+@keyframes overduePulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(209, 59, 59, 0.32), var(--shadow-card);
+  }
+  50% {
+    box-shadow: 0 0 0 8px rgba(209, 59, 59, 0), var(--shadow-card);
+  }
+}
+
+.cg-overdue-pulse {
+  animation: overduePulse 2.4s ease-in-out infinite;
+}
+
+/* Checkmark confirmation pop animation */
+@keyframes checkPop {
+  0% {
+    transform: scale(0.75);
+    opacity: 0.4;
+  }
+  60% {
+    transform: scale(1.08);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.cg-check-pop {
+  animation: checkPop 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Soft skeleton shimmer */
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.cg-skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--bg-subtle) 25%,
+    var(--border-default) 50%,
+    var(--bg-subtle) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.6s ease-in-out infinite;
+  border-radius: 10px;
+}
+
+/* Subtle camera hand landmark breathing */
+@keyframes gentleFloat {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+.cg-float {
+  animation: gentleFloat 3.4s ease-in-out infinite;
+}
+
+/* Respect user reduced-motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  .cg-overdue-pulse,
+  .cg-check-pop,
+  .cg-skeleton,
+  .cg-float {
+    animation: none !important;
+  }
+
+  * {
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

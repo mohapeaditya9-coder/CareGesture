@@ -1,0 +1,424 @@
+import React, { useEffect, useRef, useState } from 'react'
+import { Layout } from './components/Layout'
+import { ToastContainer, Modal } from './components/ToastAndModal'
+import { PatientView } from './screens/PatientView'
+import { CaregiverDashboard } from './screens/CaregiverDashboard'
+import { RequestHistory } from './screens/RequestHistory'
+import { GestureStudio } from './screens/GestureStudio'
+import { CalibrationWizard } from './screens/CalibrationWizard'
+import { ModelResults } from './screens/ModelResults'
+import {
+  DEFAULT_GESTURES,
+  DEFAULT_SETTINGS,
+  INITIAL_QUEUE,
+  INITIAL_HISTORY,
+} from './data/mockData'
+
+const STORAGE_KEY_GESTURES = 'caregesture_gestures_v1'
+const STORAGE_KEY_SETTINGS = 'caregesture_settings_v1'
+const STORAGE_KEY_THEME = 'caregesture_theme_v1'
+
+/**
+ * CareGesture — Clickable UI Prototype
+ * --------------------------------------------------------------------------
+ * Manages mock global state across all 6 screens:
+ *  - Patient View <-> Caregiver Dashboard live queue connection
+ *  - Acknowledge -> moves request to History + one-click Undo toast
+ *  - Simulated escalation ladder timer (Normal -> Reminder -> Overdue)
+ *  - Light / Dark theme toggle (persisted in localStorage)
+ *  - Role switch (Patient / Caregiver)
+ *  - Web Speech API voice announcement toggle
+ *
+ * BACKEND_HOOK: Replace local state mutations with API calls to your
+ * Streamlit / FastAPI / Python backend.
+ */
+export default function App() {
+  const [activeScreen, setActiveScreen] = useState('patient')
+  const [role, setRole] = useState('patient')
+  const [theme, setTheme] = useState(() => {
+    try {
+      return localStorage.getItem(STORAGE_KEY_THEME) || 'light'
+    } catch {
+      return 'light'
+    }
+  })
+
+  const [gestures, setGestures] = useState(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY_GESTURES)
+      return saved ? JSON.parse(saved) : DEFAULT_GESTURES
+    } catch {
+      return DEFAULT_GESTURES
+    }
+  })
+
+  const [settings, setSettings] = useState(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY_SETTINGS)
+      return saved ? JSON.parse(saved) : DEFAULT_SETTINGS
+    } catch {
+      return DEFAULT_SETTINGS
+    }
+  })
+
+  const [queue, setQueue] = useState(INITIAL_QUEUE)
+  const [history, setHistory] = useState(INITIAL_HISTORY)
+  const [acknowledgedTodayCount, setAcknowledgedTodayCount] = useState(4)
+  const [speechEnabled, setSpeechEnabled] = useState(false)
+  const [muted, setMuted] = useState(false)
+  const [toasts, setToasts] = useState([])
+  const [demoModalOpen, setDemoModalOpen] = useState(false)
+  const [tick, setTick] = useState(0)
+
+  const escalationTimersRef = useRef([])
+
+  // Apply light/dark theme token attribute
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme)
+    try {
+      localStorage.setItem(STORAGE_KEY_THEME, theme)
+    } catch {
+      // ignore storage errors
+    }
+  }, [theme])
+
+  // Update relative timestamps every 15 seconds
+  useEffect(() => {
+    const id = setInterval(() => setTick((t) => t + 1), 15000)
+    return () => clearInterval(id)
+  }, [])
+
+  // Cleanup escalation demo timers on unmount
+  useEffect(() => {
+    return () => {
+      escalationTimersRef.current.forEach(clearTimeout)
+    }
+  }, [])
+
+  const addToast = ({ message, variant = 'info', actionLabel, onAction, duration = 5000 }) => {
+    const id = `toast-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`
+    setToasts((prev) => [...prev.slice(-2), { id, message, variant, actionLabel, onAction }])
+    if (duration > 0) {
+      setTimeout(() => {
+        setToasts((prev) => prev.filter((t) => t.id !== id))
+      }, duration)
+    }
+  }
+
+  const dismissToast = (id) => {
+    setToasts((prev) => prev.filter((t) => t.id !== id))
+  }
+
+  // Browser Web Speech API helper (gracefully no-ops if unavailable/muted)
+  const speakText = (text) => {
+    if (muted || !speechEnabled) return
+    try {
+      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+        window.speechSynthesis.cancel()
+        const utterance = new SpeechSynthesisUtterance(text)
+        utterance.rate = 0.95
+        window.speechSynthesis.speak(utterance)
+      }
+    } catch {
+      // ignore speech errors on unsupported devices
+    }
+  }
+
+  // Switch role in header and gently land on matching primary screen
+  const handleRoleChange = (nextRole) => {
+    setRole(nextRole)
+    if (nextRole === 'patient') setActiveScreen('patient')
+    if (nextRole === 'caregiver') setActiveScreen('caregiver')
+  }
+
+  const handleNavigate = (screenId) => {
+    setActiveScreen(screenId)
+    if (screenId === 'patient') setRole('patient')
+    if (screenId === 'caregiver' || screenId === 'history' || screenId === 'results') {
+      setRole('caregiver')
+    }
+  }
+
+  // Patient -> sends a new request into Caregiver Dashboard queue
+  const handleSendRequest = ({ requestType, text, gestureId, source }) => {
+    const newReq = {
+      id: `req-${Date.now()}`,
+      requestType,
+      text,
+      gestureId,
+      source,
+      createdAt: new Date().toISOString(),
+      status: 'pending',
+      escalationLevel: 0,
+      room: 'Room 204',
+    }
+    setQueue((prev) => [newReq, ...prev])
+    speakText(text)
+    addToast({
+      message: `Sent to caregiver: "${text}"`,
+      variant: 'success',
+      duration: 3800,
+    })
+  }
+
+  // Caregiver acknowledges a request -> moves to History + one-click Undo toast
+  const handleAcknowledge = (reqId) => {
+    const item = queue.find((r) => r.id === reqId)
+    if (!item) return
+
+    const ackedAt = new Date().toISOString()
+    const responseTimeSec = Math.max(
+      1,
+      Math.round((Date.now() - new Date(item.createdAt).getTime()) / 1000)
+    )
+    const historyEntry = {
+      id: `hist-${Date.now()}`,
+      requestType: item.requestType,
+      text: item.text,
+      source: item.source,
+      createdAt: item.createdAt,
+      acknowledgedAt: ackedAt,
+      responseTimeSec,
+      status: item.escalationLevel >= 2 ? 'overdue' : 'acknowledged',
+      room: item.room,
+    }
+
+    setQueue((prev) => prev.filter((r) => r.id !== reqId))
+    setHistory((prev) => [historyEntry, ...prev])
+    setAcknowledgedTodayCount((c) => c + 1)
+
+    addToast({
+      message: `Acknowledged: ${item.text}`,
+      variant: 'success',
+      actionLabel: 'Undo',
+      duration: 7000,
+      onAction: () => {
+        setQueue((prev) => [item, ...prev])
+        setHistory((prev) => prev.filter((h) => h.id !== historyEntry.id))
+        setAcknowledgedTodayCount((c) => Math.max(0, c - 1))
+      },
+    })
+  }
+
+  // Demo: simulates a request moving through the full escalation ladder
+  // Normal (0s) -> Highlighted reminder (3.5s) -> Overdue pulse (7.5s)
+  const handleSimulateOverdue = () => {
+    const reqId = `req-sim-${Date.now()}`
+    const sample = {
+      id: reqId,
+      requestType: 'water',
+      text: 'Patient needs water (demo escalation)',
+      gestureId: 'thumb_pinky',
+      source: 'Gesture',
+      createdAt: new Date().toISOString(),
+      status: 'pending',
+      escalationLevel: 0,
+      room: 'Room 204',
+    }
+    setQueue((prev) => [sample, ...prev])
+    speakText('Demo request: Patient needs water')
+    addToast({
+      message: 'Demo request added — watch it escalate: Reminder in 3.5s, Overdue in 7.5s.',
+      variant: 'info',
+      duration: 4500,
+    })
+
+    const t1 = setTimeout(() => {
+      setQueue((prev) =>
+        prev.map((r) => (r.id === reqId ? { ...r, escalationLevel: 1 } : r))
+      )
+    }, 3500)
+
+    const t2 = setTimeout(() => {
+      setQueue((prev) =>
+        prev.map((r) => (r.id === reqId ? { ...r, escalationLevel: 2 } : r))
+      )
+      speakText('Reminder: water request is now overdue.')
+    }, 7500)
+
+    escalationTimersRef.current.push(t1, t2)
+  }
+
+  // History CSV export (client-side mock export + toast)
+  const handleExportCsv = (rows) => {
+    const header = ['Request', 'Source', 'Status', 'Created', 'Acknowledged', 'ResponseTimeSec', 'Room']
+    const csvLines = [
+      header.join(','),
+      ...rows.map((r) =>
+        [
+          `"${String(r.text).replace(/"/g, '""')}"`,
+          r.source,
+          r.status,
+          r.createdAt,
+          r.acknowledgedAt,
+          r.responseTimeSec,
+          `"${r.room}"`,
+        ].join(',')
+      ),
+    ]
+    try {
+      const blob = new Blob([csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' })
+      const url = URL.createObjectURL(blob)
+      const a = document.createElement('a')
+      a.href = url
+      a.download = 'caregesture-history-mock.csv'
+      a.click()
+      URL.revokeObjectURL(url)
+    } catch {
+      // Fallback: toast still confirms UI action
+    }
+    addToast({
+      message: `Exported ${rows.length} mock history rows as CSV.`,
+      variant: 'success',
+    })
+  }
+
+  // Studio Save / Reset
+  const handleSaveStudio = (nextGestures, nextSettings) => {
+    setGestures(nextGestures)
+    setSettings(nextSettings)
+    try {
+      localStorage.setItem(STORAGE_KEY_GESTURES, JSON.stringify(nextGestures))
+      localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify(nextSettings))
+    } catch {
+      // ignore storage errors
+    }
+    addToast({
+      message: 'Gesture mappings and timing settings saved locally.',
+      variant: 'success',
+    })
+  }
+
+  const handleResetStudio = () => {
+    setGestures(DEFAULT_GESTURES)
+    setSettings(DEFAULT_SETTINGS)
+    try {
+      localStorage.removeItem(STORAGE_KEY_GESTURES)
+      localStorage.removeItem(STORAGE_KEY_SETTINGS)
+    } catch {
+      // ignore storage errors
+    }
+    addToast({
+      message: 'Reset all gestures and sliders to calm defaults.',
+      variant: 'info',
+    })
+  }
+
+  const pendingCount = queue.length
+  const overdueCount = queue.filter((r) => r.escalationLevel >= 2).length
+
+  return (
+    <>
+      <Layout
+        activeScreen={activeScreen}
+        onNavigate={handleNavigate}
+        role={role}
+        onRoleChange={handleRoleChange}
+        theme={theme}
+        onToggleTheme={() => setTheme((t) => (t === 'light' ? 'dark' : 'light'))}
+        pendingCount={pendingCount}
+        overdueCount={overdueCount}
+        onOpenCalibration={() => setActiveScreen('calibration')}
+        onOpenDemoHelp={() => setDemoModalOpen(true)}
+      >
+        {activeScreen === 'patient' && (
+          <PatientView
+            gestures={gestures}
+            settings={settings}
+            onSendRequest={handleSendRequest}
+            onOpenCalibration={() => setActiveScreen('calibration')}
+          />
+        )}
+
+        {activeScreen === 'caregiver' && (
+          <CaregiverDashboard
+            queue={queue}
+            acknowledgedTodayCount={acknowledgedTodayCount}
+            speechEnabled={speechEnabled}
+            muted={muted}
+            onToggleSpeech={() => {
+              setSpeechEnabled((s) => {
+                const next = !s
+                addToast({
+                  message: next
+                    ? 'Speech alerts turned on (uses browser voice).'
+                    : 'Speech alerts turned off.',
+                  variant: 'info',
+                  duration: 3000,
+                })
+                return next
+              })
+            }}
+            onToggleMute={() => setMuted((m) => !m)}
+            onAcknowledge={handleAcknowledge}
+            onSimulateOverdue={handleSimulateOverdue}
+            onSpeakText={speakText}
+            tick={tick}
+          />
+        )}
+
+        {activeScreen === 'history' && (
+          <RequestHistory history={history} onExportCsv={handleExportCsv} />
+        )}
+
+        {activeScreen === 'studio' && (
+          <GestureStudio
+            gestures={gestures}
+            settings={settings}
+            onSave={handleSaveStudio}
+            onReset={handleResetStudio}
+          />
+        )}
+
+        {activeScreen === 'calibration' && (
+          <CalibrationWizard
+            gestures={gestures}
+            onComplete={(recordedCount) => {
+              addToast({
+                message: `Calibration complete (${recordedCount} of ${gestures.length} poses recorded).`,
+                variant: 'success',
+              })
+              setActiveScreen('patient')
+              setRole('patient')
+            }}
+            onCancel={() => {
+              setActiveScreen('patient')
+              setRole('patient')
+            }}
+          />
+        )}
+
+        {activeScreen === 'results' && <ModelResults />}
+      </Layout>
+
+      <ToastContainer toasts={toasts} onDismiss={dismissToast} />
+
+      <Modal
+        open={demoModalOpen}
+        title="About CareGesture Prototype"
+        onClose={() => setDemoModalOpen(false)}
+        footer={
+          <button
+            type="button"
+            onClick={() => setDemoModalOpen(false)}
+            className="cg-btn-primary px-5 py-2.5 min-h-[48px] text-[16px]"
+          >
+            Got it
+          </button>
+        }
+      >
+        <div className="space-y-3 leading-relaxed">
+          <p>
+            This is a <strong>UI-only clickable prototype</strong> designed for basic patient communication — <strong>not</strong> an emergency or clinical system.
+          </p>
+          <p>
+            All requests, camera landmarks, calibration captures, and evaluation metrics on the Results page are <strong>mock / sample data</strong>.
+          </p>
+          <p>
+            Search for <code className="px-1.5 py-0.5 rounded bg-[var(--bg-subtle)] text-[15px]">BACKEND_HOOK</code> comments in the source files to see exactly where to connect your Streamlit or Python backend later.
+          </p>
+        </div>
+      </Modal>
+    </>
+  )
+}
