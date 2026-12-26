@@ -177,7 +177,7 @@ export function Layout({
         <header
           className="sticky top-0 z-30 border-b px-3 sm:px-6 lg:px-8 h-[72px] flex items-center justify-between gap-2 sm:gap-3"
           style={{
-            backgroundColor: '#96ded1',
+            backgroundColor: '#00d169',
             borderColor: 'rgba(13, 38, 26, 0.18)',
             boxShadow: 'var(--shadow-card)',
           }}
