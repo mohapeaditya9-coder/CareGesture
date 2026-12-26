@@ -230,26 +230,32 @@ export function LoginScreen({ t, lang, onChangeLang, theme, onToggleTheme, onLog
       <main className="max-w-3xl w-full mx-auto my-6 sm:my-8 space-y-6">
         {/* Hero Image directly above Welcome CareGesture */}
         <div
-          className="rounded-3xl overflow-hidden border-2 mx-auto"
+          className="rounded-xl overflow-hidden border mx-auto"
           style={{
-            borderColor: 'var(--border-default)',
-            boxShadow: 'var(--shadow-elevated)',
+            borderColor: 'var(--border-strong)',
+            boxShadow: 'var(--shadow-card)',
             backgroundColor: 'var(--bg-surface)',
           }}
         >
           <img
             src={heroImage}
-            alt="Smiling caregiver sitting beside a relaxed elderly patient using a gentle hand gesture with a bedside CareGesture tablet"
-            className="w-full h-auto max-h-[360px] object-cover block"
+            alt="A caregiver gently holding an elderly patient's hands at the bedside"
+            className="w-full h-auto max-h-[340px] object-cover object-center block"
           />
         </div>
 
-        {/* Welcome to CareGesture heading */}
-        <div className="text-center space-y-2.5">
-          <h1 className="text-[30px] sm:text-[38px] font-bold tracking-tight leading-tight" style={{ color: 'var(--text-primary)' }}>
+        {/* Welcome to CareGesture heading right below the image */}
+        <div
+          className="text-center space-y-2 rounded-xl border p-4"
+          style={{
+            backgroundColor: 'var(--bg-surface)',
+            borderColor: 'var(--border-default)',
+          }}
+        >
+          <h1 className="font-bold tracking-tight" style={{ color: 'var(--text-primary)' }}>
             {t('login.title')}
           </h1>
-          <p className="text-[18px] max-w-xl mx-auto" style={{ color: 'var(--text-secondary)' }}>
+          <p className="text-[16px] max-w-xl mx-auto" style={{ color: 'var(--text-secondary)' }}>
             {t('login.subtitle')}
           </p>
         </div>

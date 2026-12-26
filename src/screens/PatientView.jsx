@@ -547,8 +547,6 @@ export function PatientView({
             style={{
               backgroundColor: 'var(--camera-bg)',
               color: 'var(--camera-fg)',
-              backgroundImage:
-                'radial-gradient(circle at 50% 45%, rgba(111,179,235,0.2), transparent 62%)',
             }}
           >
             {/* Mirrored live webcam video */}
@@ -696,12 +694,12 @@ export function PatientView({
               </div>
               <div className="space-y-2 max-w-sm">
                 <p
-                  className="text-[30px] sm:text-[34px] font-bold leading-tight"
+                  className="text-[22px] sm:text-[24px] font-bold leading-tight"
                   style={{ color: 'var(--text-primary)' }}
                 >
                   {t('patient.noHand')}
                 </p>
-                <p className="text-[19px]" style={{ color: 'var(--text-secondary)' }}>
+                <p className="text-[16px]" style={{ color: 'var(--text-secondary)' }}>
                   {t('patient.noHandDesc')}
                 </p>
               </div>
@@ -724,12 +722,12 @@ export function PatientView({
               </CircularProgressRing>
               <div className="space-y-2 max-w-sm">
                 <p
-                  className="text-[32px] sm:text-[36px] font-bold leading-tight"
+                  className="text-[22px] sm:text-[24px] font-bold leading-tight"
                   style={{ color: 'var(--status-pending-fg)' }}
                 >
                   {t('patient.holdSteady')}
                 </p>
-                <p className="text-[19px] font-medium" style={{ color: 'var(--text-primary)' }}>
+                <p className="text-[16px] font-medium" style={{ color: 'var(--text-primary)' }}>
                   {activeGesture?.id
                     ? t('patient.seeingGesture', { name: getGestureName(activeGesture) })
                     : t('patient.keepStill')}
@@ -748,15 +746,15 @@ export function PatientView({
               </div>
               <div className="space-y-2 max-w-sm">
                 <p
-                  className="text-[32px] sm:text-[36px] font-bold leading-tight"
+                  className="text-[22px] sm:text-[24px] font-bold leading-tight"
                   style={{ color: 'var(--status-ack-fg)' }}
                 >
                   {t('patient.requestSent')}
                 </p>
-                <p className="text-[20px] font-semibold" style={{ color: 'var(--text-primary)' }}>
+                <p className="text-[17px] font-semibold" style={{ color: 'var(--text-primary)' }}>
                   {sentMessage}
                 </p>
-                <p className="text-[17px]" style={{ color: 'var(--text-secondary)' }}>
+                <p className="text-[15px]" style={{ color: 'var(--text-secondary)' }}>
                   {t('patient.caregiverNotified')}
                 </p>
               </div>
