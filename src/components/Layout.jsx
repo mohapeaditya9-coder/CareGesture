@@ -177,8 +177,8 @@ export function Layout({
         <header
           className="sticky top-0 z-30 border-b px-3 sm:px-6 lg:px-8 h-[72px] flex items-center justify-between gap-2 sm:gap-3"
           style={{
-            backgroundColor: '#00d169',
-            borderColor: 'rgba(13, 38, 26, 0.18)',
+            backgroundColor: '#0096ff',
+            borderColor: 'rgba(0, 62, 128, 0.22)',
             boxShadow: 'var(--shadow-card)',
           }}
         >
@@ -193,23 +193,23 @@ export function Layout({
               </div>
               <span
                 className="text-[17px] font-bold tracking-tight"
-                style={{ color: '#0d261a' }}
+                style={{ color: '#ffffff' }}
               >
                 {t('brand.name')}
               </span>
             </div>
 
             {session ? (
-              <div className="min-w-0 pl-1 sm:pl-2 lg:pl-0 border-l lg:border-l-0" style={{ borderColor: 'rgba(13, 38, 26, 0.25)' }}>
+              <div className="min-w-0 pl-1 sm:pl-2 lg:pl-0 border-l lg:border-l-0" style={{ borderColor: 'rgba(255, 255, 255, 0.35)' }}>
                 <p
                   className="text-[14px] sm:text-[18px] font-bold leading-tight truncate"
-                  style={{ color: '#0d261a' }}
+                  style={{ color: '#ffffff' }}
                 >
                   {t('nav.welcomeUser', { name: firstName })}
                 </p>
                 <p
                   className="hidden sm:block text-[13px] font-medium truncate"
-                  style={{ color: '#153d3b' }}
+                  style={{ color: '#e6f3ff' }}
                 >
                   {session.id} • {session.role === 'patient' ? session.room : session.assignedRooms}
                 </p>
