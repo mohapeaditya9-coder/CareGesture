@@ -177,8 +177,9 @@ export function Layout({
         <header
           className="sticky top-0 z-30 border-b px-3 sm:px-6 lg:px-8 h-[72px] flex items-center justify-between gap-2 sm:gap-3"
           style={{
-            backgroundColor: 'var(--bg-surface)',
-            borderColor: 'var(--border-default)',
+            backgroundColor: '#40e0d0',
+            borderColor: 'rgba(13, 38, 26, 0.18)',
+            boxShadow: 'var(--shadow-card)',
           }}
         >
           {/* Left: Logo + CareGesture name + warm Welcome greeting */}
@@ -192,23 +193,23 @@ export function Layout({
               </div>
               <span
                 className="text-[17px] font-bold tracking-tight"
-                style={{ color: 'var(--text-primary)' }}
+                style={{ color: '#0d261a' }}
               >
                 {t('brand.name')}
               </span>
             </div>
 
             {session ? (
-              <div className="min-w-0 pl-1 sm:pl-2 lg:pl-0 border-l lg:border-l-0" style={{ borderColor: 'var(--border-default)' }}>
+              <div className="min-w-0 pl-1 sm:pl-2 lg:pl-0 border-l lg:border-l-0" style={{ borderColor: 'rgba(13, 38, 26, 0.25)' }}>
                 <p
                   className="text-[14px] sm:text-[18px] font-bold leading-tight truncate"
-                  style={{ color: 'var(--text-primary)' }}
+                  style={{ color: '#0d261a' }}
                 >
                   {t('nav.welcomeUser', { name: firstName })}
                 </p>
                 <p
                   className="hidden sm:block text-[13px] font-medium truncate"
-                  style={{ color: 'var(--text-muted)' }}
+                  style={{ color: '#153d3b' }}
                 >
                   {session.id} • {session.role === 'patient' ? session.room : session.assignedRooms}
                 </p>

@@ -164,11 +164,19 @@ export function LoginScreen({ t, lang, onChangeLang, theme, onToggleTheme, onLog
 
   return (
     <div
-      className="min-h-screen flex flex-col justify-between px-4 py-6 sm:px-8"
+      className="min-h-screen flex flex-col justify-between"
       style={{ color: 'var(--text-primary)' }}
     >
-      {/* Top minimal utility bar: Brand + Language + Theme */}
-      <header className="max-w-5xl w-full mx-auto flex items-center justify-between gap-3">
+      {/* Full-width #40E0D0 top header bar */}
+      <header
+        className="w-full px-4 py-3.5 sm:px-8 border-b"
+        style={{
+          backgroundColor: '#40e0d0',
+          borderColor: 'rgba(13, 38, 26, 0.18)',
+          boxShadow: 'var(--shadow-card)',
+        }}
+      >
+        <div className="max-w-5xl w-full mx-auto flex items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <div
             className="w-11 h-11 rounded-xl flex items-center justify-center shrink-0"
@@ -177,10 +185,10 @@ export function LoginScreen({ t, lang, onChangeLang, theme, onToggleTheme, onLog
             <Hand size={24} strokeWidth={2.2} aria-hidden="true" />
           </div>
           <div>
-            <p className="text-[20px] font-bold leading-tight" style={{ color: 'var(--text-primary)' }}>
+            <p className="text-[20px] font-bold leading-tight" style={{ color: '#0d261a' }}>
               {t('brand.name')}
             </p>
-            <p className="text-[13px] font-medium" style={{ color: 'var(--text-muted)' }}>
+            <p className="text-[13px] font-medium" style={{ color: '#153d3b' }}>
               {t('brand.subtitle')}
             </p>
           </div>
@@ -226,10 +234,11 @@ export function LoginScreen({ t, lang, onChangeLang, theme, onToggleTheme, onLog
             {theme === 'dark' ? <Sun size={20} aria-hidden="true" /> : <Moon size={20} aria-hidden="true" />}
           </button>
         </div>
+        </div>
       </header>
 
       {/* Main centered landing layout with hero image above Welcome CareGesture */}
-      <main className="max-w-6xl w-full mx-auto my-6 sm:my-8 space-y-6">
+      <main className="max-w-6xl w-full mx-auto my-6 sm:my-8 px-4 sm:px-8 space-y-6">
         {/* Hero Image properly cropped on the clasped hands directly above Welcome CareGesture */}
         <div
           className="rounded-xl overflow-hidden border max-w-3xl mx-auto aspect-[16/7]"
@@ -706,7 +715,7 @@ export function LoginScreen({ t, lang, onChangeLang, theme, onToggleTheme, onLog
         </div>
       </main>
 
-      <footer className="text-center pb-2">
+      <footer className="text-center pb-6 px-4">
         <p className="text-[15px] font-medium" style={{ color: 'var(--text-muted)' }}>
           {t('common.footerDisclaimer')}
         </p>
