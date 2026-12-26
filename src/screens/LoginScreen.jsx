@@ -226,11 +226,11 @@ export function LoginScreen({ t, lang, onChangeLang, theme, onToggleTheme, onLog
         </div>
       </header>
 
-      {/* Main centered landing layout */}
-      <main className="max-w-3xl w-full mx-auto my-6 sm:my-8 space-y-6">
+      {/* Main centered landing layout with hero image above Welcome CareGesture */}
+      <main className="max-w-6xl w-full mx-auto my-6 sm:my-8 space-y-6">
         {/* Hero Image directly above Welcome CareGesture */}
         <div
-          className="rounded-xl overflow-hidden border mx-auto"
+          className="rounded-xl overflow-hidden border max-w-3xl mx-auto"
           style={{
             borderColor: 'var(--border-strong)',
             boxShadow: 'var(--shadow-card)',
@@ -240,13 +240,13 @@ export function LoginScreen({ t, lang, onChangeLang, theme, onToggleTheme, onLog
           <img
             src={heroImage}
             alt="A caregiver gently holding an elderly patient's hands at the bedside"
-            className="w-full h-auto max-h-[340px] object-cover object-center block"
+            className="w-full h-auto max-h-[320px] object-cover object-center block"
           />
         </div>
 
         {/* Welcome to CareGesture heading right below the image */}
         <div
-          className="text-center space-y-2 rounded-xl border p-4"
+          className="text-center space-y-2 rounded-xl border p-4 max-w-3xl mx-auto"
           style={{
             backgroundColor: 'var(--bg-surface)',
             borderColor: 'var(--border-default)',
@@ -283,15 +283,135 @@ export function LoginScreen({ t, lang, onChangeLang, theme, onToggleTheme, onLog
               type="button"
               onClick={onSkip}
               className="px-3 py-2.5 min-h-[46px] rounded-xl font-semibold underline text-[15px]"
-              style={{ color: 'var(--text-secondary)' }}
+              style={{ color: 'var(--text-primary)' }}
             >
               {t('nav.signIn')} later
             </button>
           )}
         </div>
 
-        {/* 1) SIGN IN / REGISTER section for new Patient & Caregiver */}
-        <section className="cg-card p-6 sm:p-8 space-y-5" aria-labelledby="signin-section-heading">
+        {/* Side-by-side: LOG IN box on LEFT, SIGN IN / REGISTER box on RIGHT */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          {/* LEFT: Already signed in? Log in */}
+          <section className="lg:col-span-5 cg-card p-6 space-y-5" aria-labelledby="returning-login-heading">
+            <div className="flex items-start gap-3">
+              <div
+                className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
+                style={{ backgroundColor: 'var(--brand-tint)', color: 'var(--brand-primary)' }}
+              >
+                <LogIn size={20} aria-hidden="true" />
+              </div>
+              <div>
+                <h2 id="returning-login-heading" className="font-bold" style={{ color: 'var(--text-primary)' }}>
+                  {t('login.alreadyTitle')}
+                </h2>
+                <p className="text-[15px]" style={{ color: 'var(--text-secondary)' }}>
+                  {t('login.alreadyDesc')}
+                </p>
+              </div>
+            </div>
+
+            {loginError && (
+              <div
+                role="alert"
+                className="rounded-xl border p-3 text-[15px] font-medium"
+                style={{
+                  backgroundColor: 'var(--status-overdue-bg)',
+                  borderColor: 'var(--status-overdue-border)',
+                  color: 'var(--status-overdue-fg)',
+                }}
+              >
+                {loginError}
+              </div>
+            )}
+
+            <form onSubmit={handleReturningLogin} className="space-y-3.5" noValidate>
+              <div className="space-y-1.5">
+                <label htmlFor="return-id" className="block text-[15px] font-semibold" style={{ color: 'var(--text-secondary)' }}>
+                  {t('login.loginIdLabel')}
+                </label>
+                <input
+                  id="return-id"
+                  type="text"
+                  value={loginId}
+                  onChange={(e) => {
+                    setLoginId(e.target.value)
+                    if (loginError) setLoginError('')
+                  }}
+                  placeholder={t('login.loginIdPlaceholder')}
+                  className="w-full px-4 py-2.5 min-h-[48px] rounded-xl border text-[16px]"
+                  style={inputStyle}
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <label htmlFor="return-pin" className="block text-[15px] font-semibold" style={{ color: 'var(--text-secondary)' }}>
+                  {t('login.pinLabel')}
+                </label>
+                <input
+                  id="return-pin"
+                  type="password"
+                  inputMode="numeric"
+                  maxLength={6}
+                  value={loginPin}
+                  onChange={(e) => setLoginPin(e.target.value)}
+                  placeholder={t('login.pinPlaceholder')}
+                  className="w-full px-4 py-2.5 min-h-[48px] rounded-xl border text-[16px]"
+                  style={inputStyle}
+                />
+              </div>
+
+              <button
+                type="submit"
+                className="cg-btn-primary w-full inline-flex items-center justify-center gap-2 px-5 py-3 min-h-[50px] text-[16px]"
+              >
+                <LogIn size={18} aria-hidden="true" />
+                <span>{t('login.loginBtn')}</span>
+              </button>
+            </form>
+
+            {/* Saved quick-login profiles */}
+            <div className="space-y-2 pt-3 border-t" style={{ borderColor: 'var(--border-default)' }}>
+              <p className="text-[14px] font-semibold" style={{ color: 'var(--text-muted)' }}>
+                {t('login.savedProfilesLabel')}
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {savedAccounts.map((acc) => (
+                  <button
+                    key={`${acc.role}-${acc.id}`}
+                    type="button"
+                    onClick={() => onLogin(acc)}
+                    className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border text-[14px] font-semibold transition-colors hover:bg-[var(--brand-tint)]"
+                    style={{
+                      backgroundColor: 'var(--bg-subtle)',
+                      borderColor: 'var(--border-default)',
+                      color: 'var(--text-primary)',
+                    }}
+                  >
+                    {acc.role === 'patient' ? (
+                      <UserCheck size={14} style={{ color: 'var(--brand-primary)' }} aria-hidden="true" />
+                    ) : (
+                      <HeartHandshake size={14} style={{ color: 'var(--brand-secondary)' }} aria-hidden="true" />
+                    )}
+                    <span>
+                      {acc.name} ({acc.id})
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div
+              className="cg-card-subtle p-3.5 flex items-start gap-2.5 text-[14px] leading-snug"
+              style={{ color: 'var(--text-secondary)' }}
+            >
+              <Info size={17} className="shrink-0 mt-0.5" style={{ color: 'var(--brand-primary)' }} aria-hidden="true" />
+              <p>{t('login.prototypeNote')}</p>
+            </div>
+          </section>
+
+          {/* RIGHT: SIGN IN / REGISTER section for new Patient & Caregiver */}
+          <section className="lg:col-span-7 cg-card p-6 space-y-5" aria-labelledby="signin-section-heading">
           <div className="space-y-1">
             <h2 id="signin-section-heading" className="text-[22px] sm:text-[24px] font-bold" style={{ color: 'var(--text-primary)' }}>
               {t('login.signInSectionTitle')}
@@ -581,126 +701,7 @@ export function LoginScreen({ t, lang, onChangeLang, theme, onToggleTheme, onLog
             </form>
           )}
         </section>
-
-        {/* 2) ALREADY SIGNED IN? LOG IN section below */}
-        <section className="cg-card p-6 sm:p-8 space-y-5" aria-labelledby="returning-login-heading">
-          <div className="flex items-start gap-3">
-            <div
-              className="w-11 h-11 rounded-xl flex items-center justify-center shrink-0"
-              style={{ backgroundColor: 'var(--brand-tint)', color: 'var(--brand-primary)' }}
-            >
-              <LogIn size={21} aria-hidden="true" />
-            </div>
-            <div>
-              <h2 id="returning-login-heading" className="text-[21px] sm:text-[23px] font-bold" style={{ color: 'var(--text-primary)' }}>
-                {t('login.alreadyTitle')}
-              </h2>
-              <p className="text-[16px]" style={{ color: 'var(--text-secondary)' }}>
-                {t('login.alreadyDesc')}
-              </p>
-            </div>
-          </div>
-
-          {loginError && (
-            <div
-              role="alert"
-              className="rounded-xl border p-3.5 text-[15px] font-medium"
-              style={{
-                backgroundColor: 'var(--status-overdue-bg)',
-                borderColor: 'var(--status-overdue-border)',
-                color: 'var(--status-overdue-fg)',
-              }}
-            >
-              {loginError}
-            </div>
-          )}
-
-          <form onSubmit={handleReturningLogin} className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end" noValidate>
-            <div className="sm:col-span-5 space-y-1.5">
-              <label htmlFor="return-id" className="block text-[15px] font-semibold" style={{ color: 'var(--text-secondary)' }}>
-                {t('login.loginIdLabel')}
-              </label>
-              <input
-                id="return-id"
-                type="text"
-                value={loginId}
-                onChange={(e) => {
-                  setLoginId(e.target.value)
-                  if (loginError) setLoginError('')
-                }}
-                placeholder={t('login.loginIdPlaceholder')}
-                className="w-full px-4 py-3 min-h-[50px] rounded-xl border text-[16px]"
-                style={inputStyle}
-              />
-            </div>
-
-            <div className="sm:col-span-4 space-y-1.5">
-              <label htmlFor="return-pin" className="block text-[15px] font-semibold" style={{ color: 'var(--text-secondary)' }}>
-                {t('login.pinLabel')}
-              </label>
-              <input
-                id="return-pin"
-                type="password"
-                inputMode="numeric"
-                maxLength={6}
-                value={loginPin}
-                onChange={(e) => setLoginPin(e.target.value)}
-                placeholder={t('login.pinPlaceholder')}
-                className="w-full px-4 py-3 min-h-[50px] rounded-xl border text-[16px]"
-                style={inputStyle}
-              />
-            </div>
-
-            <div className="sm:col-span-3">
-              <button
-                type="submit"
-                className="cg-btn-primary w-full inline-flex items-center justify-center gap-2 px-5 py-3 min-h-[50px] text-[17px]"
-              >
-                <LogIn size={18} aria-hidden="true" />
-                <span>{t('login.loginBtn')}</span>
-              </button>
-            </div>
-          </form>
-
-          {/* Saved quick-login profiles */}
-          <div className="space-y-2 pt-2 border-t" style={{ borderColor: 'var(--border-default)' }}>
-            <p className="text-[14px] font-semibold" style={{ color: 'var(--text-muted)' }}>
-              {t('login.savedProfilesLabel')}
-            </p>
-            <div className="flex flex-wrap gap-2">
-              {savedAccounts.map((acc) => (
-                <button
-                  key={`${acc.role}-${acc.id}`}
-                  type="button"
-                  onClick={() => onLogin(acc)}
-                  className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full border text-[14px] font-semibold transition-colors hover:bg-[var(--brand-tint)]"
-                  style={{
-                    backgroundColor: 'var(--bg-subtle)',
-                    borderColor: 'var(--border-default)',
-                    color: 'var(--text-primary)',
-                  }}
-                >
-                  {acc.role === 'patient' ? (
-                    <UserCheck size={15} style={{ color: 'var(--brand-primary)' }} aria-hidden="true" />
-                  ) : (
-                    <HeartHandshake size={15} style={{ color: 'var(--brand-secondary)' }} aria-hidden="true" />
-                  )}
-                  <span>
-                    {acc.name} ({acc.id})
-                  </span>
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div
-            className="cg-card-subtle p-4 flex items-start gap-3 text-[14px] leading-snug"
-            style={{ color: 'var(--text-secondary)' }}
-          >
-            <Info size={18} className="shrink-0 mt-0.5" style={{ color: 'var(--brand-primary)' }} aria-hidden="true" />
-            <p>{t('login.prototypeNote')}</p>
-          </div>
-        </section>
+        </div>
       </main>
 
       <footer className="text-center pb-2">

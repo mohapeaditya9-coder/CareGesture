@@ -8,28 +8,28 @@
 :root {
   color-scheme: light;
 
-  /* Requested #7CFC00 background with calm readable card surfaces */
-  --bg-page: #7cfc00;
-  --bg-surface: #f4fce8;
-  --bg-subtle: #e7f5d2;
-  --bg-elevated: #f8fdf0;
-  --border-default: #8cc94e;
-  --border-strong: #5f9926;
+  /* Requested #00FF7F background with calm readable mint surfaces */
+  --bg-page: #00ff7f;
+  --bg-surface: #f2fff8;
+  --bg-subtle: #e0f9eb;
+  --bg-elevated: #f7fffb;
+  --border-default: #52c48c;
+  --border-strong: #2d9462;
 
-  /* Clear, comfortable dark text */
-  --text-primary: #14240a;
-  --text-secondary: #2d441b;
-  --text-muted: #40592b;
+  /* Clear, comfortable dark-emerald text */
+  --text-primary: #0d261a;
+  --text-secondary: #1e4230;
+  --text-muted: #2e5943;
   --text-inverse: #ffffff;
 
-  /* Simple natural green accent */
-  --brand-primary: #2d6a1f;
-  --brand-primary-hover: #235417;
+  /* Simple natural spring-emerald accent */
+  --brand-primary: #0f6b42;
+  --brand-primary-hover: #0a5433;
   --brand-primary-fg: #ffffff;
-  --brand-secondary: #3b5e2b;
-  --brand-tint: #dff2c2;
-  --brand-tint-strong: #cde8a4;
-  --focus-ring: #1d4a13;
+  --brand-secondary: #1c5f58;
+  --brand-tint: #d5f5e5;
+  --brand-tint-strong: #bcecd4;
+  --focus-ring: #0a4d2f;
 
   /* Status tokens (always paired with icon + text) */
   --status-pending-fg: #7a4a00;
@@ -121,8 +121,17 @@
     font-size: 1rem; /* Consistent, comfortable 16px base text */
     line-height: 1.5;
     background-color: var(--bg-page);
+    background-image: linear-gradient(125deg, #00ff7f, #2ef59d, #00e676, #5dffb4, #00ff7f);
+    background-size: 320% 320%;
+    animation: bgShift 14s ease-in-out infinite;
     color: var(--text-primary);
     overflow-x: hidden;
+  }
+
+  [data-theme="dark"] body {
+    background-image: linear-gradient(125deg, #0e1f17, #122b1e, #0d211b, #143022, #0e1f17);
+    background-size: 320% 320%;
+    animation: bgShift 18s ease-in-out infinite;
   }
 
   /* Keep headings and text calm & close in size for simple readability */
@@ -205,6 +214,19 @@
   cursor: not-allowed;
 }
 
+/* Dynamic calm background transition anchored around #00FF7F */
+@keyframes bgShift {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
 /* Gentle overdue pulse (respects reduced motion) */
 @keyframes overduePulse {
   0%,
@@ -263,6 +285,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  body,
   .cg-overdue-pulse,
   .cg-check-pop,
   .cg-skeleton,

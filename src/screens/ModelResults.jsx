@@ -36,7 +36,7 @@ export function ModelResults({ t }) {
     const ratio = maxMatrixVal > 0 ? val / maxMatrixVal : 0
     if (isDiagonal) {
       return {
-        backgroundColor: `rgba(45, 106, 31, ${0.22 + ratio * 0.72})`,
+        backgroundColor: `rgba(15, 107, 66, ${0.22 + ratio * 0.72})`,
         color: ratio > 0.5 ? '#ffffff' : 'var(--text-primary)',
       }
     }
@@ -228,7 +228,7 @@ export function ModelResults({ t }) {
             )}
             <div className="flex items-center gap-3">
               <span className="inline-flex items-center gap-1.5">
-                <span className="w-3.5 h-3.5 rounded" style={{ backgroundColor: 'rgba(45, 106, 31, 0.85)' }} />
+                <span className="w-3.5 h-3.5 rounded" style={{ backgroundColor: 'rgba(15, 107, 66, 0.85)' }} />
                 {t('results.correctMatch')}
               </span>
               <span className="inline-flex items-center gap-1.5">
