@@ -92,7 +92,7 @@ export function Layout({
         <div className="p-6 flex items-center gap-3 border-b" style={{ borderColor: 'var(--border-default)' }}>
           <div
             className="w-11 h-11 rounded-xl flex items-center justify-center shrink-0"
-            style={{ backgroundColor: 'var(--brand-primary)', color: 'var(--brand-primary-fg)' }}
+            style={{ backgroundColor: 'var(--logo-bg)', color: '#ffffff' }}
           >
             <Hand size={24} strokeWidth={2.2} aria-hidden="true" />
           </div>
@@ -122,7 +122,9 @@ export function Layout({
                   color: active ? 'var(--brand-primary)' : 'var(--text-secondary)',
                 }}
               >
-                <Icon size={21} strokeWidth={active ? 2.3 : 2} aria-hidden="true" />
+                <span className="cg-icon-badge w-8 h-8">
+                  <Icon size={18} strokeWidth={active ? 2.4 : 2.1} aria-hidden="true" />
+                </span>
                 <span className="flex-1 truncate">{t(fullLabelKey)}</span>
                 {showBadge && (
                   <span
@@ -153,7 +155,9 @@ export function Layout({
                 color: activeScreen === 'calibration' ? 'var(--brand-primary)' : 'var(--text-secondary)',
               }}
             >
-              <Sparkles size={20} strokeWidth={2} aria-hidden="true" />
+              <span className="cg-icon-badge w-8 h-8">
+                <Sparkles size={17} strokeWidth={2.1} aria-hidden="true" />
+              </span>
               <span className="truncate">{t('nav.calibration')}</span>
             </button>
           </div>
@@ -182,7 +186,7 @@ export function Layout({
             <div className="flex items-center gap-2 lg:hidden shrink-0">
               <div
                 className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0"
-                style={{ backgroundColor: 'var(--brand-primary)', color: 'var(--brand-primary-fg)' }}
+                style={{ backgroundColor: 'var(--logo-bg)', color: '#ffffff' }}
               >
                 <Hand size={20} strokeWidth={2.2} aria-hidden="true" />
               </div>
@@ -229,12 +233,9 @@ export function Layout({
                 borderColor: 'var(--border-default)',
               }}
             >
-              <Globe
-                size={16}
-                className="ml-2 shrink-0 pointer-events-none"
-                style={{ color: 'var(--brand-primary)' }}
-                aria-hidden="true"
-              />
+              <span className="cg-icon-badge w-7 h-7 ml-1.5" aria-hidden="true">
+                <Globe size={15} />
+              </span>
               <label htmlFor="cg-lang-select" className="sr-only">
                 {t('nav.languageLabel')}
               </label>
@@ -476,7 +477,9 @@ export function Layout({
                 backgroundColor: active ? 'var(--brand-tint)' : 'transparent',
               }}
             >
-              <Icon size={20} strokeWidth={active ? 2.4 : 2} aria-hidden="true" />
+              <span className="cg-icon-badge w-7 h-7">
+                <Icon size={16} strokeWidth={active ? 2.4 : 2.1} aria-hidden="true" />
+              </span>
               <span className="truncate max-w-full">{t(labelKey)}</span>
               {showBadge && (
                 <span

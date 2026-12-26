@@ -172,7 +172,7 @@ export function LoginScreen({ t, lang, onChangeLang, theme, onToggleTheme, onLog
         <div className="flex items-center gap-3">
           <div
             className="w-11 h-11 rounded-xl flex items-center justify-center shrink-0"
-            style={{ backgroundColor: 'var(--brand-primary)', color: 'var(--brand-primary-fg)' }}
+            style={{ backgroundColor: 'var(--logo-bg)', color: '#ffffff' }}
           >
             <Hand size={24} strokeWidth={2.2} aria-hidden="true" />
           </div>
@@ -191,7 +191,9 @@ export function LoginScreen({ t, lang, onChangeLang, theme, onToggleTheme, onLog
             className="inline-flex items-center rounded-xl border min-h-[44px]"
             style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-default)' }}
           >
-            <Globe size={16} className="ml-2.5 shrink-0" style={{ color: 'var(--brand-primary)' }} aria-hidden="true" />
+            <span className="cg-icon-badge w-7 h-7 ml-1.5" aria-hidden="true">
+              <Globe size={15} />
+            </span>
             <label htmlFor="login-lang" className="sr-only">
               {t('nav.languageLabel')}
             </label>
@@ -228,9 +230,9 @@ export function LoginScreen({ t, lang, onChangeLang, theme, onToggleTheme, onLog
 
       {/* Main centered landing layout with hero image above Welcome CareGesture */}
       <main className="max-w-6xl w-full mx-auto my-6 sm:my-8 space-y-6">
-        {/* Hero Image directly above Welcome CareGesture */}
+        {/* Hero Image properly cropped on the clasped hands directly above Welcome CareGesture */}
         <div
-          className="rounded-xl overflow-hidden border max-w-3xl mx-auto"
+          className="rounded-xl overflow-hidden border max-w-3xl mx-auto aspect-[16/7]"
           style={{
             borderColor: 'var(--border-strong)',
             boxShadow: 'var(--shadow-card)',
@@ -240,7 +242,7 @@ export function LoginScreen({ t, lang, onChangeLang, theme, onToggleTheme, onLog
           <img
             src={heroImage}
             alt="A caregiver gently holding an elderly patient's hands at the bedside"
-            className="w-full h-auto max-h-[320px] object-cover object-center block"
+            className="w-full h-full object-cover object-[50%_58%] block"
           />
         </div>
 

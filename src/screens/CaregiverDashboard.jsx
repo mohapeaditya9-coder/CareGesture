@@ -142,10 +142,10 @@ export function CaregiverDashboard({
       <section className="grid grid-cols-1 sm:grid-cols-3 gap-4" aria-label={t('caregiver.title')}>
         <div className="cg-card p-5 flex items-center gap-4">
           <div
-            className="w-14 h-14 rounded-2xl flex items-center justify-center shrink-0"
-            style={{ backgroundColor: 'var(--status-pending-bg)', color: 'var(--status-pending-fg)' }}
+            className="w-12 h-12 rounded-xl flex items-center justify-center shrink-0"
+            style={{ backgroundColor: 'var(--icon-chip-bg)', color: 'var(--icon-accent)' }}
           >
-            <Clock size={28} strokeWidth={2.2} aria-hidden="true" />
+            <Clock size={24} strokeWidth={2.2} aria-hidden="true" />
           </div>
           <div>
             <p className="text-[15px] font-semibold" style={{ color: 'var(--text-secondary)' }}>
@@ -159,10 +159,10 @@ export function CaregiverDashboard({
 
         <div className="cg-card p-5 flex items-center gap-4">
           <div
-            className="w-14 h-14 rounded-2xl flex items-center justify-center shrink-0"
-            style={{ backgroundColor: 'var(--status-ack-bg)', color: 'var(--status-ack-fg)' }}
+            className="w-12 h-12 rounded-xl flex items-center justify-center shrink-0"
+            style={{ backgroundColor: 'var(--icon-chip-bg)', color: 'var(--icon-accent)' }}
           >
-            <CheckCircle2 size={28} strokeWidth={2.2} aria-hidden="true" />
+            <CheckCircle2 size={24} strokeWidth={2.2} aria-hidden="true" />
           </div>
           <div>
             <p className="text-[15px] font-semibold" style={{ color: 'var(--text-secondary)' }}>
@@ -182,13 +182,13 @@ export function CaregiverDashboard({
           }}
         >
           <div
-            className="w-14 h-14 rounded-2xl flex items-center justify-center shrink-0"
+            className="w-12 h-12 rounded-xl flex items-center justify-center shrink-0"
             style={{
-              backgroundColor: overdueCount > 0 ? 'var(--status-overdue-bg)' : 'var(--status-neutral-bg)',
-              color: overdueCount > 0 ? 'var(--status-overdue-fg)' : 'var(--status-neutral-fg)',
+              backgroundColor: overdueCount > 0 ? 'var(--status-overdue-bg)' : 'var(--icon-chip-bg)',
+              color: overdueCount > 0 ? 'var(--status-overdue-fg)' : 'var(--icon-accent)',
             }}
           >
-            <AlertTriangle size={28} strokeWidth={2.2} aria-hidden="true" />
+            <AlertTriangle size={24} strokeWidth={2.2} aria-hidden="true" />
           </div>
           <div>
             <p className="text-[15px] font-semibold" style={{ color: 'var(--text-secondary)' }}>
