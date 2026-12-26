@@ -9,9 +9,12 @@ import {
   ArrowRight,
   Info,
   Sparkles,
+  LogIn,
 } from 'lucide-react'
 import { LANGUAGES } from '../data/translations'
 import heroImage from '../assets/caregesture-hero.jpg'
+
+const STORAGE_KEY_ACCOUNTS = 'caregesture_accounts_v1'
 
 const DEMO_PATIENT = {
   role: 'patient',
@@ -32,50 +35,78 @@ const DEMO_CAREGIVER = {
   assignedRooms: 'Rooms 201–208',
 }
 
+function loadSavedAccounts() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY_ACCOUNTS)
+    const parsed = raw ? JSON.parse(raw) : []
+    const base = [DEMO_PATIENT, DEMO_CAREGIVER]
+    if (!Array.isArray(parsed)) return base
+    const map = new Map()
+    for (const acc of [...base, ...parsed]) {
+      if (acc?.id) map.set(String(acc.id).toUpperCase(), acc)
+    }
+    return Array.from(map.values())
+  } catch {
+    return [DEMO_PATIENT, DEMO_CAREGIVER]
+  }
+}
+
+function saveAccount(account) {
+  try {
+    const existing = loadSavedAccounts()
+    const map = new Map(existing.map((a) => [String(a.id).toUpperCase(), a]))
+    map.set(String(account.id).toUpperCase(), account)
+    localStorage.setItem(STORAGE_KEY_ACCOUNTS, JSON.stringify(Array.from(map.values())))
+  } catch {
+    // ignore storage errors
+  }
+}
+
 /**
- * LoginScreen — Patient & Caregiver Profile Sign-In (UI Prototype Only)
- * --------------------------------------------------------------------------
- * Allows entering:
- *  - Patient: ID, full name, room/bed, ward, age, family contact
- *  - Caregiver: ID, full name, role/relation, shift, assigned rooms, demo PIN
+ * LoginScreen — Landing Page with Patient/Caregiver Sign In (Register)
+ * and Returning User Log In section below it.
  *
- * Includes 1-click Demo Patient / Demo Caregiver buttons for easy presentations.
- *
- * BACKEND_HOOK: Replace local session persistence with Firebase Auth,
- * FastAPI JWT, or Streamlit auth middleware. Never store real passwords here.
+ * BACKEND_HOOK: Replace localStorage account persistence with Firebase Auth,
+ * FastAPI JWT, or Streamlit session auth. Never store real passwords here.
  */
 export function LoginScreen({ t, lang, onChangeLang, theme, onToggleTheme, onLogin, onSkip }) {
   const [tab, setTab] = useState('patient')
-  const [error, setError] = useState('')
+  const [signInError, setSignInError] = useState('')
 
-  // Patient form state
+  // Returning user login section below
+  const [savedAccounts, setSavedAccounts] = useState(() => loadSavedAccounts())
+  const [loginId, setLoginId] = useState('')
+  const [loginPin, setLoginPin] = useState('')
+  const [loginError, setLoginError] = useState('')
+
+  // New Patient Sign-In form
   const [patientForm, setPatientForm] = useState({
-    id: DEMO_PATIENT.id,
-    name: DEMO_PATIENT.name,
-    room: DEMO_PATIENT.room,
-    ward: DEMO_PATIENT.ward,
-    age: DEMO_PATIENT.age,
-    familyContact: DEMO_PATIENT.familyContact,
+    id: '',
+    name: '',
+    room: '',
+    ward: '',
+    age: '',
+    familyContact: '',
   })
 
-  // Caregiver form state
+  // New Caregiver Sign-In form
   const [caregiverForm, setCaregiverForm] = useState({
-    id: DEMO_CAREGIVER.id,
-    name: DEMO_CAREGIVER.name,
-    relationRole: DEMO_CAREGIVER.relationRole,
-    shift: DEMO_CAREGIVER.shift,
-    assignedRooms: DEMO_CAREGIVER.assignedRooms,
+    id: '',
+    name: '',
+    relationRole: 'family',
+    shift: 'morning',
+    assignedRooms: '',
     pin: '',
   })
 
-  const handlePatientSubmit = (e) => {
+  const handlePatientSignIn = (e) => {
     e.preventDefault()
     if (!patientForm.id.trim() || !patientForm.name.trim() || !patientForm.room.trim()) {
-      setError(t('login.requiredError'))
+      setSignInError(t('login.requiredError'))
       return
     }
-    setError('')
-    onLogin({
+    setSignInError('')
+    const account = {
       role: 'patient',
       id: patientForm.id.trim(),
       name: patientForm.name.trim(),
@@ -83,24 +114,46 @@ export function LoginScreen({ t, lang, onChangeLang, theme, onToggleTheme, onLog
       ward: patientForm.ward.trim(),
       age: patientForm.age.trim(),
       familyContact: patientForm.familyContact.trim(),
-    })
+    }
+    saveAccount(account)
+    setSavedAccounts(loadSavedAccounts())
+    onLogin(account)
   }
 
-  const handleCaregiverSubmit = (e) => {
+  const handleCaregiverSignIn = (e) => {
     e.preventDefault()
     if (!caregiverForm.id.trim() || !caregiverForm.name.trim() || !caregiverForm.assignedRooms.trim()) {
-      setError(t('login.requiredError'))
+      setSignInError(t('login.requiredError'))
       return
     }
-    setError('')
-    onLogin({
+    setSignInError('')
+    const account = {
       role: 'caregiver',
       id: caregiverForm.id.trim(),
       name: caregiverForm.name.trim(),
       relationRole: caregiverForm.relationRole,
       shift: caregiverForm.shift,
       assignedRooms: caregiverForm.assignedRooms.trim(),
-    })
+    }
+    saveAccount(account)
+    setSavedAccounts(loadSavedAccounts())
+    onLogin(account)
+  }
+
+  const handleReturningLogin = (e) => {
+    e.preventDefault()
+    const targetId = loginId.trim().toUpperCase()
+    if (!targetId) {
+      setLoginError(t('login.loginNotFound'))
+      return
+    }
+    const found = savedAccounts.find((a) => String(a.id).toUpperCase() === targetId)
+    if (!found) {
+      setLoginError(t('login.loginNotFound'))
+      return
+    }
+    setLoginError('')
+    onLogin(found)
   }
 
   const inputStyle = {
@@ -173,9 +226,9 @@ export function LoginScreen({ t, lang, onChangeLang, theme, onToggleTheme, onLog
         </div>
       </header>
 
-      {/* Main centered landing layout with hero image directly above Welcome CareGesture */}
+      {/* Main centered landing layout */}
       <main className="max-w-3xl w-full mx-auto my-6 sm:my-8 space-y-6">
-        {/* Top Hero Image directly above Welcome CareGesture */}
+        {/* Hero Image directly above Welcome CareGesture */}
         <div
           className="rounded-3xl overflow-hidden border-2 mx-auto"
           style={{
@@ -191,7 +244,7 @@ export function LoginScreen({ t, lang, onChangeLang, theme, onToggleTheme, onLog
           />
         </div>
 
-        {/* Welcome to CareGesture heading right below the image */}
+        {/* Welcome to CareGesture heading */}
         <div className="text-center space-y-2.5">
           <h1 className="text-[30px] sm:text-[38px] font-bold tracking-tight leading-tight" style={{ color: 'var(--text-primary)' }}>
             {t('login.title')}
@@ -231,8 +284,17 @@ export function LoginScreen({ t, lang, onChangeLang, theme, onToggleTheme, onLog
           )}
         </div>
 
-        {/* Login card with Patient / Caregiver tabs */}
-        <div className="cg-card p-6 sm:p-8 space-y-6">
+        {/* 1) SIGN IN / REGISTER section for new Patient & Caregiver */}
+        <section className="cg-card p-6 sm:p-8 space-y-5" aria-labelledby="signin-section-heading">
+          <div className="space-y-1">
+            <h2 id="signin-section-heading" className="text-[22px] sm:text-[24px] font-bold" style={{ color: 'var(--text-primary)' }}>
+              {t('login.signInSectionTitle')}
+            </h2>
+            <p className="text-[16px]" style={{ color: 'var(--text-secondary)' }}>
+              {t('login.signInSectionDesc')}
+            </p>
+          </div>
+
           <div
             className="grid grid-cols-2 gap-2 p-1.5 rounded-2xl border"
             style={{ backgroundColor: 'var(--bg-subtle)', borderColor: 'var(--border-default)' }}
@@ -244,7 +306,7 @@ export function LoginScreen({ t, lang, onChangeLang, theme, onToggleTheme, onLog
               aria-selected={tab === 'patient'}
               onClick={() => {
                 setTab('patient')
-                setError('')
+                setSignInError('')
               }}
               className="flex items-center justify-center gap-2 py-3 px-3 rounded-xl text-[16px] sm:text-[17px] font-bold min-h-[52px] transition-all"
               style={{
@@ -254,7 +316,7 @@ export function LoginScreen({ t, lang, onChangeLang, theme, onToggleTheme, onLog
               }}
             >
               <UserCheck size={20} aria-hidden="true" />
-              <span>{t('login.patientTab')}</span>
+              <span>{t('nav.patient')}</span>
             </button>
             <button
               type="button"
@@ -262,7 +324,7 @@ export function LoginScreen({ t, lang, onChangeLang, theme, onToggleTheme, onLog
               aria-selected={tab === 'caregiver'}
               onClick={() => {
                 setTab('caregiver')
-                setError('')
+                setSignInError('')
               }}
               className="flex items-center justify-center gap-2 py-3 px-3 rounded-xl text-[16px] sm:text-[17px] font-bold min-h-[52px] transition-all"
               style={{
@@ -272,11 +334,11 @@ export function LoginScreen({ t, lang, onChangeLang, theme, onToggleTheme, onLog
               }}
             >
               <HeartHandshake size={20} aria-hidden="true" />
-              <span>{t('login.caregiverTab')}</span>
+              <span>{t('nav.caregiver')}</span>
             </button>
           </div>
 
-          {error && (
+          {signInError && (
             <div
               role="alert"
               className="rounded-xl border p-3.5 text-[16px] font-medium"
@@ -286,13 +348,12 @@ export function LoginScreen({ t, lang, onChangeLang, theme, onToggleTheme, onLog
                 color: 'var(--status-overdue-fg)',
               }}
             >
-              {error}
+              {signInError}
             </div>
           )}
 
-          {/* Patient Login Form */}
           {tab === 'patient' && (
-            <form onSubmit={handlePatientSubmit} className="space-y-4" noValidate>
+            <form onSubmit={handlePatientSignIn} className="space-y-4" noValidate>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
                   <label htmlFor="pt-id" className="block text-[15px] font-semibold" style={{ color: 'var(--text-secondary)' }}>
@@ -304,7 +365,7 @@ export function LoginScreen({ t, lang, onChangeLang, theme, onToggleTheme, onLog
                     required
                     value={patientForm.id}
                     onChange={(e) => setPatientForm((f) => ({ ...f, id: e.target.value }))}
-                    placeholder="PT-204"
+                    placeholder="e.g. PT-209"
                     className="w-full px-4 py-3 min-h-[50px] rounded-xl border text-[16px]"
                     style={inputStyle}
                   />
@@ -320,6 +381,7 @@ export function LoginScreen({ t, lang, onChangeLang, theme, onToggleTheme, onLog
                     required
                     value={patientForm.name}
                     onChange={(e) => setPatientForm((f) => ({ ...f, name: e.target.value }))}
+                    placeholder="Full name"
                     className="w-full px-4 py-3 min-h-[50px] rounded-xl border text-[16px]"
                     style={inputStyle}
                   />
@@ -335,6 +397,7 @@ export function LoginScreen({ t, lang, onChangeLang, theme, onToggleTheme, onLog
                     required
                     value={patientForm.room}
                     onChange={(e) => setPatientForm((f) => ({ ...f, room: e.target.value }))}
+                    placeholder="e.g. Room 209 • Bed B"
                     className="w-full px-4 py-3 min-h-[50px] rounded-xl border text-[16px]"
                     style={inputStyle}
                   />
@@ -349,6 +412,7 @@ export function LoginScreen({ t, lang, onChangeLang, theme, onToggleTheme, onLog
                     type="text"
                     value={patientForm.ward}
                     onChange={(e) => setPatientForm((f) => ({ ...f, ward: e.target.value }))}
+                    placeholder="e.g. Ground Floor"
                     className="w-full px-4 py-3 min-h-[50px] rounded-xl border text-[16px]"
                     style={inputStyle}
                   />
@@ -379,6 +443,7 @@ export function LoginScreen({ t, lang, onChangeLang, theme, onToggleTheme, onLog
                     type="text"
                     value={patientForm.familyContact}
                     onChange={(e) => setPatientForm((f) => ({ ...f, familyContact: e.target.value }))}
+                    placeholder="Family contact name"
                     className="w-full px-4 py-3 min-h-[50px] rounded-xl border text-[16px]"
                     style={inputStyle}
                   />
@@ -387,17 +452,16 @@ export function LoginScreen({ t, lang, onChangeLang, theme, onToggleTheme, onLog
 
               <button
                 type="submit"
-                className="cg-btn-primary w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 min-h-[56px] text-[18px] mt-2"
+                className="cg-btn-primary w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 min-h-[56px] text-[18px]"
               >
-                <span>{t('login.enterPatientBtn')}</span>
+                <span>{t('login.registerPatientBtn')}</span>
                 <ArrowRight size={20} aria-hidden="true" />
               </button>
             </form>
           )}
 
-          {/* Caregiver Login Form */}
           {tab === 'caregiver' && (
-            <form onSubmit={handleCaregiverSubmit} className="space-y-4" noValidate>
+            <form onSubmit={handleCaregiverSignIn} className="space-y-4" noValidate>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
                   <label htmlFor="cg-id" className="block text-[15px] font-semibold" style={{ color: 'var(--text-secondary)' }}>
@@ -409,7 +473,7 @@ export function LoginScreen({ t, lang, onChangeLang, theme, onToggleTheme, onLog
                     required
                     value={caregiverForm.id}
                     onChange={(e) => setCaregiverForm((f) => ({ ...f, id: e.target.value }))}
-                    placeholder="CG-108"
+                    placeholder="e.g. CG-205"
                     className="w-full px-4 py-3 min-h-[50px] rounded-xl border text-[16px]"
                     style={inputStyle}
                   />
@@ -425,6 +489,7 @@ export function LoginScreen({ t, lang, onChangeLang, theme, onToggleTheme, onLog
                     required
                     value={caregiverForm.name}
                     onChange={(e) => setCaregiverForm((f) => ({ ...f, name: e.target.value }))}
+                    placeholder="Full name"
                     className="w-full px-4 py-3 min-h-[50px] rounded-xl border text-[16px]"
                     style={inputStyle}
                   />
@@ -475,6 +540,7 @@ export function LoginScreen({ t, lang, onChangeLang, theme, onToggleTheme, onLog
                     required
                     value={caregiverForm.assignedRooms}
                     onChange={(e) => setCaregiverForm((f) => ({ ...f, assignedRooms: e.target.value }))}
+                    placeholder="e.g. Rooms 201–208"
                     className="w-full px-4 py-3 min-h-[50px] rounded-xl border text-[16px]"
                     style={inputStyle}
                   />
@@ -500,16 +566,127 @@ export function LoginScreen({ t, lang, onChangeLang, theme, onToggleTheme, onLog
 
               <button
                 type="submit"
-                className="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 min-h-[56px] text-[18px] mt-2 rounded-xl font-semibold transition-opacity hover:opacity-95"
+                className="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 min-h-[56px] text-[18px] rounded-xl font-semibold transition-opacity hover:opacity-95"
                 style={{ backgroundColor: 'var(--brand-secondary)', color: '#ffffff' }}
               >
-                <span>{t('login.enterCaregiverBtn')}</span>
+                <span>{t('login.registerCaregiverBtn')}</span>
                 <ArrowRight size={20} aria-hidden="true" />
               </button>
             </form>
           )}
+        </section>
 
-          {/* Clear honest prototype notice */}
+        {/* 2) ALREADY SIGNED IN? LOG IN section below */}
+        <section className="cg-card p-6 sm:p-8 space-y-5" aria-labelledby="returning-login-heading">
+          <div className="flex items-start gap-3">
+            <div
+              className="w-11 h-11 rounded-xl flex items-center justify-center shrink-0"
+              style={{ backgroundColor: 'var(--brand-tint)', color: 'var(--brand-primary)' }}
+            >
+              <LogIn size={21} aria-hidden="true" />
+            </div>
+            <div>
+              <h2 id="returning-login-heading" className="text-[21px] sm:text-[23px] font-bold" style={{ color: 'var(--text-primary)' }}>
+                {t('login.alreadyTitle')}
+              </h2>
+              <p className="text-[16px]" style={{ color: 'var(--text-secondary)' }}>
+                {t('login.alreadyDesc')}
+              </p>
+            </div>
+          </div>
+
+          {loginError && (
+            <div
+              role="alert"
+              className="rounded-xl border p-3.5 text-[15px] font-medium"
+              style={{
+                backgroundColor: 'var(--status-overdue-bg)',
+                borderColor: 'var(--status-overdue-border)',
+                color: 'var(--status-overdue-fg)',
+              }}
+            >
+              {loginError}
+            </div>
+          )}
+
+          <form onSubmit={handleReturningLogin} className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end" noValidate>
+            <div className="sm:col-span-5 space-y-1.5">
+              <label htmlFor="return-id" className="block text-[15px] font-semibold" style={{ color: 'var(--text-secondary)' }}>
+                {t('login.loginIdLabel')}
+              </label>
+              <input
+                id="return-id"
+                type="text"
+                value={loginId}
+                onChange={(e) => {
+                  setLoginId(e.target.value)
+                  if (loginError) setLoginError('')
+                }}
+                placeholder={t('login.loginIdPlaceholder')}
+                className="w-full px-4 py-3 min-h-[50px] rounded-xl border text-[16px]"
+                style={inputStyle}
+              />
+            </div>
+
+            <div className="sm:col-span-4 space-y-1.5">
+              <label htmlFor="return-pin" className="block text-[15px] font-semibold" style={{ color: 'var(--text-secondary)' }}>
+                {t('login.pinLabel')}
+              </label>
+              <input
+                id="return-pin"
+                type="password"
+                inputMode="numeric"
+                maxLength={6}
+                value={loginPin}
+                onChange={(e) => setLoginPin(e.target.value)}
+                placeholder={t('login.pinPlaceholder')}
+                className="w-full px-4 py-3 min-h-[50px] rounded-xl border text-[16px]"
+                style={inputStyle}
+              />
+            </div>
+
+            <div className="sm:col-span-3">
+              <button
+                type="submit"
+                className="cg-btn-primary w-full inline-flex items-center justify-center gap-2 px-5 py-3 min-h-[50px] text-[17px]"
+              >
+                <LogIn size={18} aria-hidden="true" />
+                <span>{t('login.loginBtn')}</span>
+              </button>
+            </div>
+          </form>
+
+          {/* Saved quick-login profiles */}
+          <div className="space-y-2 pt-2 border-t" style={{ borderColor: 'var(--border-default)' }}>
+            <p className="text-[14px] font-semibold" style={{ color: 'var(--text-muted)' }}>
+              {t('login.savedProfilesLabel')}
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {savedAccounts.map((acc) => (
+                <button
+                  key={`${acc.role}-${acc.id}`}
+                  type="button"
+                  onClick={() => onLogin(acc)}
+                  className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full border text-[14px] font-semibold transition-colors hover:bg-[var(--brand-tint)]"
+                  style={{
+                    backgroundColor: 'var(--bg-subtle)',
+                    borderColor: 'var(--border-default)',
+                    color: 'var(--text-primary)',
+                  }}
+                >
+                  {acc.role === 'patient' ? (
+                    <UserCheck size={15} style={{ color: 'var(--brand-primary)' }} aria-hidden="true" />
+                  ) : (
+                    <HeartHandshake size={15} style={{ color: 'var(--brand-secondary)' }} aria-hidden="true" />
+                  )}
+                  <span>
+                    {acc.name} ({acc.id})
+                  </span>
+                </button>
+              ))}
+            </div>
+          </div>
+
           <div
             className="cg-card-subtle p-4 flex items-start gap-3 text-[14px] leading-snug"
             style={{ color: 'var(--text-secondary)' }}
@@ -517,7 +694,7 @@ export function LoginScreen({ t, lang, onChangeLang, theme, onToggleTheme, onLog
             <Info size={18} className="shrink-0 mt-0.5" style={{ color: 'var(--brand-primary)' }} aria-hidden="true" />
             <p>{t('login.prototypeNote')}</p>
           </div>
-        </div>
+        </section>
       </main>
 
       <footer className="text-center pb-2">
