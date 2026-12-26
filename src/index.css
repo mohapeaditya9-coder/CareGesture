@@ -8,33 +8,34 @@
 :root {
   color-scheme: light;
 
-  /* Requested #00FF7F background with calm readable mint surfaces */
-  --bg-page: #00ff7f;
-  --bg-surface: #f2fff8;
-  --bg-subtle: #e0f9eb;
-  --bg-elevated: #f7fffb;
-  --border-default: #52c48c;
-  --border-strong: #2d9462;
+  /* Mint + Green palette: dark to light (Logo #059669 -> Top #A7F3D0 -> Bg #ECFDF5) */
+  --bg-page: #ecfdf5;
+  --bg-surface: #ffffff;
+  --bg-subtle: #e3f9ee;
+  --bg-elevated: #ffffff;
+  --border-default: #a7f3d0;
+  --border-strong: #6ee7b7;
 
-  /* Clear, comfortable dark-emerald text */
-  --text-primary: #0d261a;
-  --text-secondary: #1e4230;
-  --text-muted: #2e5943;
+  /* Readable deep emerald text (matching swatch "Aa") */
+  --text-primary: #064e3b;
+  --text-secondary: #065f46;
+  --text-muted: #047857;
   --text-inverse: #ffffff;
 
-  /* Logo & icon accent colors requested */
-  --logo-bg: #0437f2;
-  --icon-accent: #40e0d0;
-  --icon-chip-bg: #0f3038;
+  /* Dark -> Medium -> Light brand hierarchy */
+  --logo-bg: #059669;
+  --header-bg: #a7f3d0;
+  --icon-accent: #ecfdf5;
+  --icon-chip-bg: #059669;
 
-  /* Simple natural spring-emerald accent */
-  --brand-primary: #0f6b42;
-  --brand-primary-hover: #0a5433;
+  /* Primary & secondary actions */
+  --brand-primary: #059669;
+  --brand-primary-hover: #047857;
   --brand-primary-fg: #ffffff;
-  --brand-secondary: #1c5f58;
-  --brand-tint: #d5f5e5;
-  --brand-tint-strong: #bcecd4;
-  --focus-ring: #0a4d2f;
+  --brand-secondary: #065f46;
+  --brand-tint: #d1fae5;
+  --brand-tint-strong: #a7f3d0;
+  --focus-ring: #059669;
 
   /* Status tokens (always paired with icon + text) */
   --status-pending-fg: #7a4a00;
@@ -73,18 +74,23 @@
   --border-default: #39542b;
   --border-strong: #53783f;
 
-  --text-primary: #eef6e8;
-  --text-secondary: #c4d9b4;
-  --text-muted: #9eb88b;
-  --text-inverse: #111c0c;
+  --text-primary: #ecfdf5;
+  --text-secondary: #a7f3d0;
+  --text-muted: #6ee7b7;
+  --text-inverse: #06281e;
 
-  --brand-primary: #7cfc00;
-  --brand-primary-hover: #96fd33;
-  --brand-primary-fg: #112108;
-  --brand-secondary: #a2e066;
-  --brand-tint: #283f1c;
-  --brand-tint-strong: #345224;
-  --focus-ring: #96fd33;
+  --logo-bg: #059669;
+  --header-bg: #065f46;
+  --icon-accent: #ecfdf5;
+  --icon-chip-bg: #059669;
+
+  --brand-primary: #10b981;
+  --brand-primary-hover: #34d399;
+  --brand-primary-fg: #052e20;
+  --brand-secondary: #6ee7b7;
+  --brand-tint: #0a3b2c;
+  --brand-tint-strong: #0e4d3a;
+  --focus-ring: #6ee7b7;
 
   --status-pending-fg: #f5c962;
   --status-pending-bg: #33270d;
@@ -123,18 +129,18 @@
   body {
     margin: 0;
     min-height: 100vh;
-    font-size: 1rem; /* Consistent, comfortable 16px base text */
+    font-size: 1rem;
     line-height: 1.5;
     background-color: var(--bg-page);
-    background-image: linear-gradient(125deg, #00ff7f, #2ef59d, #00e676, #66ffba, #00ff7f);
-    background-size: 300% 300%;
-    animation: bgShift 12s ease-in-out infinite;
+    background-image: linear-gradient(125deg, #ecfdf5, #d1fae5, #ecfdf5, #a7f3d0, #ecfdf5);
+    background-size: 280% 280%;
+    animation: bgShift 16s ease-in-out infinite;
     color: var(--text-primary);
     overflow-x: hidden;
     position: relative;
   }
 
-  /* Soft dynamic floating light waves across background */
+  /* Gentle drifting mint-green waves across background */
   body::before,
   body::after {
     content: '';
@@ -146,32 +152,32 @@
 
   body::before {
     background:
-      radial-gradient(circle at 22% 28%, rgba(64, 224, 208, 0.34), transparent 36%),
-      radial-gradient(circle at 78% 68%, rgba(4, 55, 242, 0.14), transparent 40%);
-    animation: driftWaveA 16s ease-in-out infinite alternate;
+      radial-gradient(circle at 22% 28%, rgba(167, 243, 208, 0.45), transparent 38%),
+      radial-gradient(circle at 78% 68%, rgba(5, 150, 105, 0.1), transparent 42%);
+    animation: driftWaveA 18s ease-in-out infinite alternate;
   }
 
   body::after {
     background:
-      radial-gradient(circle at 68% 22%, rgba(255, 255, 255, 0.32), transparent 34%),
-      radial-gradient(circle at 30% 78%, rgba(0, 200, 120, 0.28), transparent 38%);
-    animation: driftWaveB 20s ease-in-out infinite alternate;
+      radial-gradient(circle at 68% 22%, rgba(255, 255, 255, 0.55), transparent 36%),
+      radial-gradient(circle at 30% 78%, rgba(167, 243, 208, 0.36), transparent 40%);
+    animation: driftWaveB 22s ease-in-out infinite alternate;
   }
 
   [data-theme="dark"] body {
-    background-image: linear-gradient(125deg, #0e1f17, #122b1e, #0d211b, #143022, #0e1f17);
-    background-size: 320% 320%;
+    background-image: linear-gradient(125deg, #0b1f18, #0f2920, #0c231b, #113025, #0b1f18);
+    background-size: 300% 300%;
     animation: bgShift 18s ease-in-out infinite;
   }
 
   [data-theme="dark"] body::before {
     background:
-      radial-gradient(circle at 22% 28%, rgba(64, 224, 208, 0.16), transparent 38%),
-      radial-gradient(circle at 78% 68%, rgba(4, 55, 242, 0.14), transparent 42%);
+      radial-gradient(circle at 22% 28%, rgba(5, 150, 105, 0.2), transparent 40%),
+      radial-gradient(circle at 78% 68%, rgba(167, 243, 208, 0.08), transparent 42%);
   }
 
   [data-theme="dark"] body::after {
-    background: radial-gradient(circle at 68% 22%, rgba(0, 255, 127, 0.08), transparent 36%);
+    background: radial-gradient(circle at 68% 22%, rgba(16, 185, 129, 0.1), transparent 38%);
   }
 
   /* Keep headings and text calm & close in size for simple readability */

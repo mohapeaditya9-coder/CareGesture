@@ -171,8 +171,8 @@ export function LoginScreen({ t, lang, onChangeLang, theme, onToggleTheme, onLog
       <header
         className="w-full px-4 py-3.5 sm:px-8 border-b"
         style={{
-          backgroundColor: '#0096ff',
-          borderColor: 'rgba(0, 62, 128, 0.22)',
+          backgroundColor: 'var(--header-bg)',
+          borderColor: 'var(--border-strong)',
           boxShadow: 'var(--shadow-card)',
         }}
       >
@@ -185,10 +185,10 @@ export function LoginScreen({ t, lang, onChangeLang, theme, onToggleTheme, onLog
             <Hand size={24} strokeWidth={2.2} aria-hidden="true" />
           </div>
           <div>
-            <p className="text-[20px] font-bold leading-tight" style={{ color: '#ffffff' }}>
+            <p className="text-[20px] font-bold leading-tight" style={{ color: 'var(--text-primary)' }}>
               {t('brand.name')}
             </p>
-            <p className="text-[13px] font-medium" style={{ color: '#e6f3ff' }}>
+            <p className="text-[13px] font-medium" style={{ color: 'var(--text-secondary)' }}>
               {t('brand.subtitle')}
             </p>
           </div>
