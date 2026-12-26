@@ -171,7 +171,7 @@ export function LoginScreen({ t, lang, onChangeLang, theme, onToggleTheme, onLog
       <header
         className="w-full px-4 py-3.5 sm:px-8 border-b"
         style={{
-          backgroundColor: '#40e0d0',
+          backgroundColor: '#96ded1',
           borderColor: 'rgba(13, 38, 26, 0.18)',
           boxShadow: 'var(--shadow-card)',
         }}
