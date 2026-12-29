@@ -448,31 +448,6 @@ export function PatientView({
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2.5">
-          {cameraMode === 'live' ? (
-            <button
-              type="button"
-              onClick={stopCamera}
-              className="cg-btn-secondary inline-flex items-center justify-center gap-2 px-5 py-3 min-h-[52px] text-[17px]"
-            >
-              <CameraOff size={19} aria-hidden="true" />
-              <span>{t('patient.stopCamera')}</span>
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={startLiveCamera}
-              disabled={cameraMode === 'loading'}
-              className="cg-btn-primary inline-flex items-center justify-center gap-2 px-5 py-3 min-h-[52px] text-[17px]"
-            >
-              {cameraMode === 'loading' ? (
-                <Loader2 size={19} className="animate-spin" aria-hidden="true" />
-              ) : (
-                <Camera size={19} aria-hidden="true" />
-              )}
-              <span>{cameraMode === 'loading' ? t('patient.startingCamera') : t('patient.startCamera')}</span>
-            </button>
-          )}
-
           <button
             type="button"
             onClick={onOpenCalibration}
@@ -631,15 +606,7 @@ export function PatientView({
                       detected={detectionState === 'holding' || detectionState === 'sent'}
                       pose={activeGesture?.iconKey || 'assistance'}
                     />
-                    <button
-                      type="button"
-                      onClick={startLiveCamera}
-                      className="cg-btn-primary mt-4 inline-flex items-center gap-2 px-6 py-3 min-h-[54px] text-[17px]"
-                    >
-                      <Camera size={20} aria-hidden="true" />
-                      <span>{t('patient.startCamera')}</span>
-                    </button>
-                    <p className="mt-2.5 text-[15px] max-w-sm opacity-85">
+                    <p className="mt-3 text-[15px] max-w-sm opacity-85">
                       {t('patient.detectorTip')}
                     </p>
                   </>
@@ -655,6 +622,42 @@ export function PatientView({
               >
                 {t('patient.placeHand')}
               </p>
+            )}
+          </div>
+
+          {/* Single easy-to-use Camera On / Off control bar directly below preview */}
+          <div className="flex flex-wrap items-center justify-between gap-3 px-1 pt-1">
+            <span className="text-[15px] font-medium" style={{ color: 'var(--text-secondary)' }}>
+              {cameraMode === 'live'
+                ? t('patient.cameraLive')
+                : cameraMode === 'loading'
+                  ? t('patient.startingCamera')
+                  : t('patient.detectorTip')}
+            </span>
+
+            {cameraMode === 'live' ? (
+              <button
+                type="button"
+                onClick={stopCamera}
+                className="cg-btn-secondary inline-flex items-center justify-center gap-2 px-5 py-2.5 min-h-[48px] text-[16px] shrink-0"
+              >
+                <CameraOff size={18} aria-hidden="true" />
+                <span>{t('patient.stopCamera')}</span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={startLiveCamera}
+                disabled={cameraMode === 'loading'}
+                className="cg-btn-primary inline-flex items-center justify-center gap-2 px-5 py-2.5 min-h-[48px] text-[16px] shrink-0"
+              >
+                {cameraMode === 'loading' ? (
+                  <Loader2 size={18} className="animate-spin" aria-hidden="true" />
+                ) : (
+                  <Camera size={18} aria-hidden="true" />
+                )}
+                <span>{cameraMode === 'loading' ? t('patient.startingCamera') : t('patient.startCamera')}</span>
+              </button>
             )}
           </div>
         </div>

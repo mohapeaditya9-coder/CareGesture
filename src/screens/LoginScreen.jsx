@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import {
   Hand,
+  Handshake,
   UserCheck,
   HeartHandshake,
   Globe,
@@ -182,7 +183,7 @@ export function LoginScreen({ t, lang, onChangeLang, theme, onToggleTheme, onLog
             className="w-11 h-11 rounded-xl flex items-center justify-center shrink-0"
             style={{ backgroundColor: 'var(--logo-bg)', color: '#ffffff' }}
           >
-            <Hand size={24} strokeWidth={2.2} aria-hidden="true" />
+            <Handshake size={24} strokeWidth={2.2} aria-hidden="true" />
           </div>
           <div>
             <p className="text-[20px] font-bold leading-tight" style={{ color: 'var(--text-primary)' }}>

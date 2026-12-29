@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react'
 import {
   Hand,
+  Handshake,
   Bell,
   History,
   SlidersHorizontal,
@@ -100,7 +101,7 @@ export function Layout({
                 className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
                 style={{ backgroundColor: 'var(--logo-bg)', color: '#ffffff' }}
               >
-                <Hand size={22} strokeWidth={2.2} aria-hidden="true" />
+                <Handshake size={23} strokeWidth={2.2} aria-hidden="true" />
               </div>
               <span
                 className="text-[19px] font-bold tracking-tight whitespace-nowrap"
