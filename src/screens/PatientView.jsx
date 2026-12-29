@@ -606,9 +606,6 @@ export function PatientView({
                       detected={detectionState === 'holding' || detectionState === 'sent'}
                       pose={activeGesture?.iconKey || 'assistance'}
                     />
-                    <p className="mt-3 text-[15px] max-w-sm opacity-85">
-                      {t('patient.detectorTip')}
-                    </p>
                   </>
                 )}
               </div>
@@ -662,11 +659,9 @@ export function PatientView({
           </div>
         </div>
 
-        {/* Big 3-State Confidence-Free Status Banner */}
+        {/* Right Card: 3-State Status Banner + 6 Medium Quick Gesture Buttons */}
         <div
-          className="xl:col-span-5 cg-card p-6 sm:p-8 flex flex-col items-center justify-center text-center gap-6"
-          role="status"
-          aria-live="polite"
+          className="xl:col-span-5 cg-card p-5 sm:p-6 flex flex-col justify-between gap-5"
           style={{
             borderWidth: '2px',
             borderColor:
@@ -683,152 +678,153 @@ export function PatientView({
                   : 'var(--bg-surface)',
           }}
         >
-          {detectionState === 'idle' && (
-            <>
-              <div
-                className="w-28 h-28 rounded-full flex items-center justify-center"
-                style={{
-                  backgroundColor: 'var(--status-neutral-bg)',
-                  color: 'var(--status-neutral-fg)',
-                  border: '2px solid var(--status-neutral-border)',
-                }}
-              >
-                <Hand size={52} strokeWidth={2} aria-hidden="true" />
-              </div>
-              <div className="space-y-2 max-w-sm">
-                <p
-                  className="text-[22px] sm:text-[24px] font-bold leading-tight"
-                  style={{ color: 'var(--text-primary)' }}
-                >
-                  {t('patient.noHand')}
-                </p>
-                <p className="text-[16px]" style={{ color: 'var(--text-secondary)' }}>
-                  {t('patient.noHandDesc')}
-                </p>
-              </div>
-            </>
-          )}
-
-          {detectionState === 'holding' && (
-            <>
-              <CircularProgressRing
-                progress={holdProgress}
-                size={136}
-                strokeWidth={11}
-                color="var(--status-pending-border)"
-                trackColor="var(--bg-surface)"
-                label={t('patient.holdSteady')}
-              >
-                <div style={{ color: 'var(--status-pending-fg)' }}>
-                  <GestureIcon type={activeGesture?.iconKey || 'assistance'} size={54} />
-                </div>
-              </CircularProgressRing>
-              <div className="space-y-2 max-w-sm">
-                <p
-                  className="text-[22px] sm:text-[24px] font-bold leading-tight"
-                  style={{ color: 'var(--status-pending-fg)' }}
-                >
-                  {t('patient.holdSteady')}
-                </p>
-                <p className="text-[16px] font-medium" style={{ color: 'var(--text-primary)' }}>
-                  {activeGesture?.id
-                    ? t('patient.seeingGesture', { name: getGestureName(activeGesture) })
-                    : t('patient.keepStill')}
-                </p>
-              </div>
-            </>
-          )}
-
-          {detectionState === 'sent' && (
-            <>
-              <div
-                className="w-28 h-28 rounded-full flex items-center justify-center cg-check-pop"
-                style={{ backgroundColor: 'var(--status-ack-border)', color: '#ffffff' }}
-              >
-                <CheckCircle2 size={62} strokeWidth={2.4} aria-hidden="true" />
-              </div>
-              <div className="space-y-2 max-w-sm">
-                <p
-                  className="text-[22px] sm:text-[24px] font-bold leading-tight"
-                  style={{ color: 'var(--status-ack-fg)' }}
-                >
-                  {t('patient.requestSent')}
-                </p>
-                <p className="text-[17px] font-semibold" style={{ color: 'var(--text-primary)' }}>
-                  {sentMessage}
-                </p>
-                <p className="text-[15px]" style={{ color: 'var(--text-secondary)' }}>
-                  {t('patient.caregiverNotified')}
-                </p>
-              </div>
-            </>
-          )}
-        </div>
-      </section>
-
-      {/* FIVE Very Large Manual Request Buttons */}
-      <section aria-labelledby="manual-requests-heading" className="space-y-4">
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 id="manual-requests-heading" className="text-[22px] font-bold" style={{ color: 'var(--text-primary)' }}>
-            {t('patient.quickButtonsTitle')}
-          </h2>
-          <p className="text-[16px]" style={{ color: 'var(--text-secondary)' }}>
-            {t('patient.quickButtonsDesc')}
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
-          {manualButtons.map((req) => {
-            const isEmergency = req.id === 'emergency'
-            const isDiscomfort = req.id === 'discomfort'
-            const isComfort = req.id === 'comfort'
-            const isAlert = isEmergency || isDiscomfort
-            return (
-              <button
-                key={req.id}
-                type="button"
-                onClick={() => handleManualPress(req)}
-                className="cg-card p-5 min-h-[88px] sm:min-h-[120px] flex sm:flex-col items-center sm:justify-center gap-4 sm:gap-2.5 text-left sm:text-center transition-all hover:-translate-y-0.5 active:scale-[0.98]"
-                style={{
-                  borderWidth: isEmergency ? '3px' : '2px',
-                  backgroundColor: isEmergency ? 'var(--status-overdue-bg)' : 'var(--bg-surface)',
-                  borderColor: isAlert
-                    ? 'var(--status-overdue-border)'
-                    : isComfort
-                      ? 'var(--status-ack-border)'
-                      : 'var(--brand-primary)',
-                }}
-              >
-                <span
-                  className="w-14 h-14 rounded-2xl flex items-center justify-center shrink-0"
+          {/* Status area */}
+          <div className="flex flex-col items-center justify-center text-center gap-3.5 py-2" role="status" aria-live="polite">
+            {detectionState === 'idle' && (
+              <>
+                <div
+                  className="w-20 h-20 rounded-full flex items-center justify-center"
                   style={{
-                    backgroundColor: isEmergency
-                      ? 'var(--status-overdue-border)'
-                      : isDiscomfort
-                        ? 'var(--status-overdue-bg)'
-                        : isComfort
-                          ? 'var(--status-ack-bg)'
-                          : 'var(--brand-tint)',
-                    color: isEmergency
-                      ? '#ffffff'
-                      : isDiscomfort
-                        ? 'var(--status-overdue-fg)'
-                        : isComfort
-                          ? 'var(--status-ack-fg)'
-                          : 'var(--brand-primary)',
+                    backgroundColor: 'var(--status-neutral-bg)',
+                    color: 'var(--status-neutral-fg)',
+                    border: '2px solid var(--status-neutral-border)',
                   }}
                 >
-                  <GestureIcon type={req.id} size={36} />
-                </span>
-                <span
-                  className="text-[19px] font-bold leading-snug"
-                  style={{ color: isEmergency ? 'var(--status-overdue-fg)' : 'var(--text-primary)' }}
+                  <Hand size={40} strokeWidth={2} aria-hidden="true" />
+                </div>
+                <div className="space-y-1 max-w-sm">
+                  <p
+                    className="text-[22px] font-bold leading-tight"
+                    style={{ color: 'var(--text-primary)' }}
+                  >
+                    {t('patient.noHand')}
+                  </p>
+                  <p className="text-[15px]" style={{ color: 'var(--text-secondary)' }}>
+                    {t('patient.noHandDesc')}
+                  </p>
+                </div>
+              </>
+            )}
+
+            {detectionState === 'holding' && (
+              <>
+                <CircularProgressRing
+                  progress={holdProgress}
+                  size={104}
+                  strokeWidth={9}
+                  color="var(--status-pending-border)"
+                  trackColor="var(--bg-surface)"
+                  label={t('patient.holdSteady')}
                 >
-                  {getReqLabel(req.id)}
-                </span>
-              </button>
-            )
-          })}
+                  <div style={{ color: 'var(--status-pending-fg)' }}>
+                    <GestureIcon type={activeGesture?.iconKey || 'assistance'} size={42} />
+                  </div>
+                </CircularProgressRing>
+                <div className="space-y-1 max-w-sm">
+                  <p
+                    className="text-[22px] font-bold leading-tight"
+                    style={{ color: 'var(--status-pending-fg)' }}
+                  >
+                    {t('patient.holdSteady')}
+                  </p>
+                  <p className="text-[15px] font-medium" style={{ color: 'var(--text-primary)' }}>
+                    {activeGesture?.id
+                      ? t('patient.seeingGesture', { name: getGestureName(activeGesture) })
+                      : t('patient.keepStill')}
+                  </p>
+                </div>
+              </>
+            )}
+
+            {detectionState === 'sent' && (
+              <>
+                <div
+                  className="w-20 h-20 rounded-full flex items-center justify-center cg-check-pop"
+                  style={{ backgroundColor: 'var(--status-ack-border)', color: '#ffffff' }}
+                >
+                  <CheckCircle2 size={46} strokeWidth={2.4} aria-hidden="true" />
+                </div>
+                <div className="space-y-1 max-w-sm">
+                  <p
+                    className="text-[22px] font-bold leading-tight"
+                    style={{ color: 'var(--status-ack-fg)' }}
+                  >
+                    {t('patient.requestSent')}
+                  </p>
+                  <p className="text-[16px] font-semibold" style={{ color: 'var(--text-primary)' }}>
+                    {sentMessage}
+                  </p>
+                  <p className="text-[14px]" style={{ color: 'var(--text-secondary)' }}>
+                    {t('patient.caregiverNotified')}
+                  </p>
+                </div>
+              </>
+            )}
+          </div>
+
+          {/* 6 Medium Quick Request Buttons right below status */}
+          <div className="pt-4 border-t space-y-2.5" style={{ borderColor: 'var(--border-default)' }} aria-labelledby="manual-requests-heading">
+            <div className="flex items-baseline justify-between gap-2">
+              <h2 id="manual-requests-heading" className="text-[15px] font-bold" style={{ color: 'var(--text-primary)' }}>
+                {t('patient.quickButtonsTitle')}
+              </h2>
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+              {manualButtons.map((req) => {
+                const isEmergency = req.id === 'emergency'
+                const isDiscomfort = req.id === 'discomfort'
+                const isComfort = req.id === 'comfort'
+                const isAlert = isEmergency || isDiscomfort
+                return (
+                  <button
+                    key={req.id}
+                    type="button"
+                    onClick={() => handleManualPress(req)}
+                    className="rounded-xl px-3 py-3 min-h-[82px] flex flex-col items-center justify-center gap-1.5 text-center transition-all hover:opacity-95 active:scale-[0.98]"
+                    style={{
+                      borderWidth: isEmergency ? '2px' : '1.5px',
+                      borderStyle: 'solid',
+                      backgroundColor: isEmergency ? 'var(--status-overdue-bg)' : 'var(--bg-subtle)',
+                      borderColor: isAlert
+                        ? 'var(--status-overdue-border)'
+                        : isComfort
+                          ? 'var(--status-ack-border)'
+                          : 'var(--border-strong)',
+                    }}
+                  >
+                    <span
+                      className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
+                      style={{
+                        backgroundColor: isEmergency
+                          ? 'var(--status-overdue-border)'
+                          : isDiscomfort
+                            ? 'var(--status-overdue-bg)'
+                            : isComfort
+                              ? 'var(--status-ack-bg)'
+                              : 'var(--brand-tint)',
+                        color: isEmergency
+                          ? '#ffffff'
+                          : isDiscomfort
+                            ? 'var(--status-overdue-fg)'
+                            : isComfort
+                              ? 'var(--status-ack-fg)'
+                              : 'var(--brand-primary)',
+                      }}
+                    >
+                      <GestureIcon type={req.id} size={26} />
+                    </span>
+                    <span
+                      className="text-[14px] font-bold leading-tight"
+                      style={{ color: isEmergency ? 'var(--status-overdue-fg)' : 'var(--text-primary)' }}
+                    >
+                      {getReqLabel(req.id)}
+                    </span>
+                  </button>
+                )
+              })}
+            </div>
+          </div>
         </div>
       </section>
 
