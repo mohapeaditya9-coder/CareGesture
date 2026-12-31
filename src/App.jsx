@@ -13,6 +13,7 @@ import { LoginScreen } from './screens/LoginScreen'
 import { FamilyView } from './screens/FamilyView'
 import { NotificationsView } from './screens/NotificationsView'
 import { DatabaseView } from './screens/DatabaseView'
+import { PatientStatusHeroCard } from './components/PatientWellnessPanel'
 import {
   DEFAULT_GESTURES,
   DEFAULT_SETTINGS,
@@ -444,6 +445,102 @@ export default function App() {
     })
   }
 
+  // Database CRUD helpers (Requests: live_queue & request_history, Gestures)
+  const handleUpdateDbRecord = (updated) => {
+    if (updated.table === 'live_queue') {
+      const nextEscalation = updated.status === 'overdue' ? 2 : updated.status === 'reminder' ? 1 : 0
+      setQueue((prev) =>
+        prev.map((item) =>
+          item.id === updated.id
+            ? {
+                ...item,
+                requestType: updated.requestType,
+                text: updated.text,
+                source: updated.source,
+                room: updated.room,
+                escalationLevel: nextEscalation,
+              }
+            : item
+        )
+      )
+    } else {
+      setHistory((prev) =>
+        prev.map((item) =>
+          item.id === updated.id
+            ? {
+                ...item,
+                requestType: updated.requestType,
+                text: updated.text,
+                source: updated.source,
+                room: updated.room,
+                status: updated.status,
+                responseTimeSec:
+                  updated.responseTimeSec === '' || updated.responseTimeSec === null
+                    ? item.responseTimeSec
+                    : Math.max(0, Number(updated.responseTimeSec)),
+              }
+            : item
+        )
+      )
+    }
+    addToast({ message: `Updated record ${updated.id}`, variant: 'success', duration: 3200 })
+  }
+
+  const handleRemoveDbRecord = (row) => {
+    if (row.table === 'live_queue') {
+      const prevItem = queue.find((item) => item.id === row.id)
+      if (!prevItem) return
+      setQueue((prev) => prev.filter((item) => item.id !== row.id))
+      if (emergencyAlert?.id === row.id) setEmergencyAlert(null)
+      addToast({
+        message: `Removed ${row.id} from live queue`,
+        variant: 'info',
+        actionLabel: t('toasts.undo'),
+        duration: 6000,
+        onAction: () => setQueue((prev) => [prevItem, ...prev]),
+      })
+    } else {
+      const prevItem = history.find((item) => item.id === row.id)
+      if (!prevItem) return
+      setHistory((prev) => prev.filter((item) => item.id !== row.id))
+      addToast({
+        message: `Removed ${row.id} from request history`,
+        variant: 'info',
+        actionLabel: t('toasts.undo'),
+        duration: 6000,
+        onAction: () => setHistory((prev) => [prevItem, ...prev]),
+      })
+    }
+  }
+
+  const persistGestures = (nextGestures) => {
+    setGestures(nextGestures)
+    try {
+      localStorage.setItem(STORAGE_KEY_GESTURES, JSON.stringify(nextGestures))
+    } catch {
+      // ignore storage errors
+    }
+  }
+
+  const handleUpdateGesture = (updated) => {
+    persistGestures(
+      gestures.map((g) => (g.id === updated.id ? { ...g, ...updated } : g))
+    )
+    addToast({ message: `Updated gesture "${updated.name}"`, variant: 'success', duration: 3200 })
+  }
+
+  const handleRemoveGesture = (gesture) => {
+    const prevList = gestures
+    persistGestures(gestures.filter((g) => g.id !== gesture.id))
+    addToast({
+      message: `Removed gesture "${gesture.name}"`,
+      variant: 'info',
+      actionLabel: t('toasts.undo'),
+      duration: 6000,
+      onAction: () => persistGestures(prevList),
+    })
+  }
+
   const pendingCount = queue.length
   const overdueCount = queue.filter((r) => r.escalationLevel >= 2).length
   const avgResponseSec = useMemo(() => {
@@ -471,9 +568,9 @@ export default function App() {
         return (
           <HeroBanner
             compact
-            eyebrow="Live Hand-Gesture Communication"
+            eyebrow="Patient Wellness & Care"
             title={t('patient.title')}
-            subtitle={t('patient.subtitle')}
+            subtitle="Track live comfort status, weekly recovery improvement, and send effortless hand-gesture requests."
             actions={
               <>
                 <button
@@ -486,25 +583,29 @@ export default function App() {
                 </button>
                 <button
                   type="button"
-                  onClick={() => handleNavigate('caregiver')}
+                  onClick={() => handleNavigate('notifications')}
                   className="cg-hero-btn-glass inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] text-[14px]"
                 >
                   <Bell size={15} aria-hidden="true" />
-                  <span>{t('nav.caregiverFull')}</span>
+                  <span>Alerts ({pendingCount})</span>
                 </button>
               </>
             }
-            snapshot={{
-              title: 'Live Care Snapshot',
-              statusLabel: 'Active Session',
-              metrics: [
-                { label: 'Active Gestures', value: activeGesturesCount, color: 'var(--brand-primary)' },
-                { label: 'Avg Response', value: avgResponseSec, unit: 'sec', color: '#059669', unitColor: '#047857' },
-                { label: 'Pending Alerts', value: pendingCount, color: overdueCount > 0 ? 'var(--status-overdue-fg)' : 'var(--text-primary)' },
-                { label: 'Room', value: activeRoomLabel, color: 'var(--text-primary)' },
-              ],
-              footer: `Updated: ${nowStamp} • On-device MediaPipe`,
-            }}
+            rightSlot={
+              <PatientStatusHeroCard
+                patientName={session?.role === 'patient' ? session.name : 'Asha Deshmukh'}
+                patientId={session?.role === 'patient' ? session.id : 'PT-204'}
+                room={session?.role === 'patient' ? session.room : 'Room 204 • Bed A'}
+                pendingCount={pendingCount}
+                overdueCount={overdueCount}
+                avgResponseSec={avgResponseSec}
+                todayRequests={pendingCount + history.filter((h) => {
+                  const s = new Date()
+                  s.setHours(0, 0, 0, 0)
+                  return new Date(h.createdAt).getTime() >= s.getTime()
+                }).length}
+              />
+            }
           />
         )
       case 'caregiver':
@@ -620,7 +721,7 @@ export default function App() {
         return null
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeScreen, lang, activeGesturesCount, avgResponseSec, pendingCount, overdueCount, acknowledgedTodayCount, activeRoomLabel, familyNotes.length, muted, queue.length, history.length, gestures.length, tick])
+  }, [activeScreen, lang, activeGesturesCount, avgResponseSec, pendingCount, overdueCount, acknowledgedTodayCount, activeRoomLabel, familyNotes.length, muted, queue.length, history.length, gestures.length, tick, session])
 
   if (showLogin) {
     return (
@@ -670,6 +771,8 @@ export default function App() {
             settings={settings}
             t={t}
             latestFamilyNote={familyNotes[0] || null}
+            queue={queue}
+            history={history}
             onSendRequest={handleSendRequest}
             onOpenCalibration={() => setActiveScreen('calibration')}
           />
@@ -750,6 +853,13 @@ export default function App() {
             history={history}
             gestures={gestures}
             onExportCsv={handleExportCsv}
+            onUpdateRecord={handleUpdateDbRecord}
+            onRemoveRecord={handleRemoveDbRecord}
+            onUpdateGesture={handleUpdateGesture}
+            onRemoveGesture={handleRemoveGesture}
+            onNotify={(message, variant = 'success') =>
+              addToast({ message, variant, duration: 3200 })
+            }
             t={t}
           />
         )}

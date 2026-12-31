@@ -26,14 +26,13 @@ import {
 import { LANGUAGES } from '../data/translations'
 
 /**
- * Exactly 5 bottom navigation options as requested:
- * Patient, Caregiver, History, Notification, Database
+ * 4 bottom navigation options:
+ * Patient, Caregiver, History, Database
  */
 export const BOTTOM_NAV_ITEMS = [
   { id: 'patient', label: 'Patient', labelKey: 'nav.patient', Icon: Hand },
   { id: 'caregiver', label: 'Caregiver', labelKey: 'nav.caregiver', Icon: HeartHandshake },
   { id: 'history', label: 'History', labelKey: 'nav.history', Icon: History },
-  { id: 'notifications', label: 'Notification', Icon: Bell },
   { id: 'database', label: 'Database', Icon: Database },
 ]
 
@@ -41,10 +40,11 @@ export const BOTTOM_NAV_ITEMS = [
  * All other navigation sections live cleanly inside the Sidebar.
  */
 export const SIDEBAR_NAV_ITEMS = [
+  { id: 'notifications', fallback: 'Notifications', Icon: Bell, color: '#d97706' },
   { id: 'family', labelKey: 'nav.familyFull', fallback: 'Family Status', Icon: Heart, color: '#e11d48' },
   { id: 'studio', labelKey: 'nav.studioFull', fallback: 'Gesture Studio', Icon: SlidersHorizontal, color: '#0d9488' },
   { id: 'results', labelKey: 'nav.resultsFull', fallback: 'Model Results', Icon: BarChart3, color: '#16a34a' },
-  { id: 'calibration', labelKey: 'nav.calibration', fallback: 'Calibration Wizard', Icon: Sparkles, color: '#d97706' },
+  { id: 'calibration', labelKey: 'nav.calibration', fallback: 'Calibration Wizard', Icon: Sparkles, color: '#ca8a04' },
 ]
 
 function getInitials(name = '') {
@@ -125,8 +125,8 @@ export function Layout({
   hero = null,
   children,
 }) {
-  // Collapsible desktop sidebar + slide-over drawer on mobile
-  const [sidebarOpen, setSidebarOpen] = useState(true)
+  // Collapsible desktop sidebar + slide-over drawer on mobile (starts collapsed for spacious full-width view)
+  const [sidebarOpen, setSidebarOpen] = useState(false)
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false)
 
   useEffect(() => {
@@ -325,7 +325,7 @@ export function Layout({
                   style={{ color: active ? 'var(--brand-primary)' : color }}
                   aria-hidden="true"
                 />
-                <span className="truncate">{t(labelKey) || fallback}</span>
+                <span className="truncate">{labelKey ? t(labelKey) : fallback}</span>
               </button>
             )
           })}
@@ -595,7 +595,7 @@ export function Layout({
         </div>
       </div>
 
-      {/* Fixed Bottom Navigation Bar — ONLY 5 items: Patient, Caregiver, History, Notification, Database */}
+      {/* Fixed Bottom Navigation Bar — 4 items: Patient, Caregiver, History, Database */}
       <nav
         className="fixed bottom-0 left-0 right-0 z-40 border-t"
         style={{
@@ -605,10 +605,10 @@ export function Layout({
         }}
         aria-label="Bottom primary navigation"
       >
-        <div className="max-w-[780px] mx-auto grid grid-cols-5 h-[72px]">
+        <div className="max-w-[680px] mx-auto grid grid-cols-4 h-[72px]">
           {BOTTOM_NAV_ITEMS.map(({ id, label, labelKey, Icon }) => {
             const active = activeScreen === id
-            const showBadge = (id === 'notifications' || id === 'caregiver') && pendingCount > 0 && id === 'notifications'
+            const showBadge = id === 'caregiver' && pendingCount > 0
             return (
               <button
                 key={id}
@@ -624,7 +624,7 @@ export function Layout({
               >
                 {active && (
                   <span
-                    className="absolute top-0 inset-x-3 sm:inset-x-5 h-[3px] rounded-b-full"
+                    className="absolute top-0 inset-x-4 sm:inset-x-6 h-[3px] rounded-b-full"
                     style={{ backgroundColor: 'var(--brand-primary)' }}
                     aria-hidden="true"
                   />
@@ -637,13 +637,13 @@ export function Layout({
                 <span className="truncate max-w-full">{labelKey ? t(labelKey) : label}</span>
                 {showBadge && (
                   <span
-                    className="absolute top-1.5 right-[22%] sm:right-[28%] min-w-[18px] h-[18px] px-1 rounded-full text-[10.5px] font-bold flex items-center justify-center leading-none"
+                    className="absolute top-1.5 right-[24%] sm:right-[30%] min-w-[18px] h-[18px] px-1 rounded-full text-[10.5px] font-bold flex items-center justify-center leading-none"
                     style={{
                       backgroundColor:
                         overdueCount > 0 ? 'var(--status-overdue-border)' : 'var(--status-pending-border)',
                       color: '#ffffff',
                     }}
-                    aria-label={`${pendingCount} active notifications`}
+                    aria-label={`${pendingCount} pending requests`}
                   >
                     {pendingCount}
                   </span>

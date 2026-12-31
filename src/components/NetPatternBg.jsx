@@ -1,9 +1,10 @@
 import React, { useEffect, useRef } from 'react'
 
 /**
- * NetPatternBg — Smooth animated interconnected net / mesh canvas background.
- * Renders soft emerald/white nodes linked by delicate mesh lines that gently
- * drift across dark green hero surfaces. Respects prefers-reduced-motion.
+ * NetPatternBg — Live animated interconnected net / mesh canvas background.
+ * Features gently drifting emerald/mint nodes, crisp triangulated net links,
+ * soft breathing hub halos, and luminous signal pulses traveling along edges.
+ * Respects prefers-reduced-motion.
  */
 export function NetPatternBg({ density = 1, interactive = true }) {
   const canvasRef = useRef(null)
@@ -20,16 +21,17 @@ export function NetPatternBg({ density = 1, interactive = true }) {
     let height = 0
     let rafId = null
     let nodes = []
+    let pulses = []
+    let frame = 0
     const pointer = { x: -9999, y: -9999, active: false }
 
     const initNodes = () => {
       const area = width * height
       const targetCount = Math.max(
         34,
-        Math.min(96, Math.round((area / 9500) * density))
+        Math.min(92, Math.round((area / 9800) * density))
       )
       nodes = Array.from({ length: targetCount }, (_, i) => {
-        // Seed pseudo-even positions across canvas so the net feels balanced
         const cols = Math.max(4, Math.round(Math.sqrt((targetCount * width) / Math.max(1, height))))
         const rows = Math.max(2, Math.ceil(targetCount / cols))
         const col = i % cols
@@ -37,13 +39,16 @@ export function NetPatternBg({ density = 1, interactive = true }) {
         const cellW = width / cols
         const cellH = height / rows
         return {
-          x: (col + 0.15 + Math.random() * 0.7) * cellW,
-          y: (row + 0.15 + Math.random() * 0.7) * cellH,
-          vx: (Math.random() - 0.5) * 0.34,
-          vy: (Math.random() - 0.5) * 0.3,
-          r: 1.8 + (i % 3) * 0.7,
+          x: (col + 0.14 + Math.random() * 0.72) * cellW,
+          y: (row + 0.14 + Math.random() * 0.72) * cellH,
+          vx: (Math.random() - 0.5) * 0.42,
+          vy: (Math.random() - 0.5) * 0.36,
+          r: 1.8 + (i % 3) * 0.75,
+          isHub: i % 7 === 0,
+          phase: Math.random() * Math.PI * 2,
         }
       })
+      pulses = []
     }
 
     const resize = () => {
@@ -59,25 +64,49 @@ export function NetPatternBg({ density = 1, interactive = true }) {
       initNodes()
     }
 
+    const spawnPulse = (maxDistSq) => {
+      if (pulses.length >= 14 || nodes.length < 2) return
+      const fromIdx = Math.floor(Math.random() * nodes.length)
+      const a = nodes[fromIdx]
+      const candidates = []
+      for (let j = 0; j < nodes.length; j++) {
+        if (j === fromIdx) continue
+        const b = nodes[j]
+        const dx = a.x - b.x
+        const dy = a.y - b.y
+        if (dx * dx + dy * dy < maxDistSq) candidates.push(j)
+      }
+      if (!candidates.length) return
+      const toIdx = candidates[Math.floor(Math.random() * candidates.length)]
+      pulses.push({
+        from: fromIdx,
+        to: toIdx,
+        t: 0,
+        speed: 0.012 + Math.random() * 0.014,
+      })
+    }
+
     const drawFrame = () => {
+      frame += 1
       ctx.clearRect(0, 0, width, height)
 
-      const maxDist = Math.min(205, Math.max(145, width * 0.16))
+      const maxDist = Math.min(210, Math.max(145, width * 0.165))
       const maxDistSq = maxDist * maxDist
 
-      // Soft node movement
+      // Smooth node drift
       if (!reducedMotion) {
         for (const n of nodes) {
           n.x += n.vx
           n.y += n.vy
-          if (n.x < -12) n.x = width + 12
-          if (n.x > width + 12) n.x = -12
-          if (n.y < -12) n.y = height + 12
-          if (n.y > height + 12) n.y = -12
+          if (n.x < -14) n.x = width + 14
+          if (n.x > width + 14) n.x = -14
+          if (n.y < -14) n.y = height + 14
+          if (n.y > height + 14) n.y = -14
         }
+        if (frame % 14 === 0) spawnPulse(maxDistSq)
       }
 
-      // Draw net connections
+      // Draw interconnected net lines
       ctx.lineWidth = 1.05
       for (let i = 0; i < nodes.length; i++) {
         const a = nodes[i]
@@ -96,14 +125,14 @@ export function NetPatternBg({ density = 1, interactive = true }) {
           }
         }
 
-        // Subtle interactive net links to cursor
+        // Interactive cursor web links
         if (interactive && pointer.active && !reducedMotion) {
           const dx = a.x - pointer.x
           const dy = a.y - pointer.y
           const distSq = dx * dx + dy * dy
           const pointerRange = maxDist * 1.15
           if (distSq < pointerRange * pointerRange) {
-            const alpha = (1 - Math.sqrt(distSq) / pointerRange) * 0.5
+            const alpha = (1 - Math.sqrt(distSq) / pointerRange) * 0.56
             ctx.strokeStyle = `rgba(236, 253, 245, ${alpha.toFixed(3)})`
             ctx.beginPath()
             ctx.moveTo(a.x, a.y)
@@ -113,11 +142,55 @@ export function NetPatternBg({ density = 1, interactive = true }) {
         }
       }
 
-      // Draw soft glowing intersection dots
+      // Draw live glowing signal pulses traveling along net edges
+      if (!reducedMotion) {
+        const alive = []
+        for (const p of pulses) {
+          p.t += p.speed
+          if (p.t >= 1) continue
+          const a = nodes[p.from]
+          const b = nodes[p.to]
+          if (!a || !b) continue
+          const px = a.x + (b.x - a.x) * p.t
+          const py = a.y + (b.y - a.y) * p.t
+          const fade = Math.sin(p.t * Math.PI)
+
+          const glow = ctx.createRadialGradient(px, py, 0.5, px, py, 9)
+          glow.addColorStop(0, `rgba(236, 253, 245, ${(fade * 0.9).toFixed(3)})`)
+          glow.addColorStop(0.45, `rgba(52, 211, 153, ${(fade * 0.55).toFixed(3)})`)
+          glow.addColorStop(1, 'rgba(16, 185, 129, 0)')
+
+          ctx.fillStyle = glow
+          ctx.beginPath()
+          ctx.arc(px, py, 9, 0, Math.PI * 2)
+          ctx.fill()
+
+          ctx.fillStyle = `rgba(255, 255, 255, ${(fade * 0.95).toFixed(3)})`
+          ctx.beginPath()
+          ctx.arc(px, py, 2.2, 0, Math.PI * 2)
+          ctx.fill()
+
+          alive.push(p)
+        }
+        pulses = alive
+      }
+
+      // Draw net intersection dots + subtle pulsing hub halos
+      const nowSec = frame * 0.035
       for (const n of nodes) {
+        if (n.isHub && !reducedMotion) {
+          const pulseRatio = 0.5 + 0.5 * Math.sin(nowSec + n.phase)
+          const haloR = n.r + 4 + pulseRatio * 7
+          ctx.beginPath()
+          ctx.arc(n.x, n.y, haloR, 0, Math.PI * 2)
+          ctx.strokeStyle = `rgba(110, 231, 183, ${(0.22 * (1 - pulseRatio * 0.45)).toFixed(3)})`
+          ctx.lineWidth = 1.2
+          ctx.stroke()
+        }
+
         ctx.beginPath()
         ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2)
-        ctx.fillStyle = 'rgba(209, 250, 229, 0.55)'
+        ctx.fillStyle = n.isHub ? 'rgba(236, 253, 245, 0.85)' : 'rgba(209, 250, 229, 0.6)'
         ctx.fill()
       }
 
@@ -141,6 +214,11 @@ export function NetPatternBg({ density = 1, interactive = true }) {
     if (canvas.parentElement) observer.observe(canvas.parentElement)
 
     resize()
+    if (!reducedMotion) {
+      // Seed initial pulses so the live net feels active on frame 1
+      const maxDist = Math.min(210, Math.max(145, width * 0.165))
+      for (let k = 0; k < 6; k++) spawnPulse(maxDist * maxDist)
+    }
     drawFrame()
 
     const host = canvas.parentElement

@@ -16,6 +16,7 @@ import {
 import { FilesetResolver, HandLandmarker } from '@mediapipe/tasks-vision'
 import { GestureIcon, HandLandmarkOverlay } from '../components/GestureIcons'
 import { CircularProgressRing, ErrorBanner, SkeletonCard } from '../components/StatusComponents'
+import { PatientImprovementSection } from '../components/PatientWellnessPanel'
 import { REQUEST_TYPES } from '../data/mockData'
 import { classifyHandPose, drawHandLandmarks } from '../utils/handGestureClassifier'
 
@@ -39,6 +40,8 @@ export function PatientView({
   settings,
   t,
   latestFamilyNote,
+  queue = [],
+  history = [],
   onSendRequest,
   onOpenCalibration,
 }) {
@@ -437,6 +440,9 @@ export function PatientView({
 
   return (
     <div className="space-y-6">
+      {/* Patient Weekly Comfort, Improvement Progress & Recent Care Log */}
+      <PatientImprovementSection queue={queue} history={history} t={t} />
+
       {/* Error banners */}
       {cameraError && (
         <div className="space-y-2">
