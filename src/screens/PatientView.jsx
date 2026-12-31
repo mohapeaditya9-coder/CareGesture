@@ -446,9 +446,6 @@ export function PatientView({
 
   return (
     <div className="space-y-6">
-      {/* Patient Weekly Comfort, Improvement Progress & Recent Care Log */}
-      <PatientImprovementSection queue={queue} history={history} t={t} />
-
       {/* Error banners */}
       {cameraError && (
         <div className="space-y-2">
@@ -877,6 +874,9 @@ export function PatientView({
           })}
         </div>
       </section>
+
+      {/* Patient Weekly Comfort, Improvement Progress & Recent Care Log */}
+      <PatientImprovementSection queue={queue} history={history} t={t} />
 
       {/* Collapsible Prototype Simulation Bar (fallback when no webcam is present) */}
       <section className="cg-card-subtle overflow-hidden" aria-label={t('patient.simTitle')}>
