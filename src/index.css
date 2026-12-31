@@ -250,6 +250,153 @@
     linear-gradient(to bottom, rgba(110, 231, 183, 0.04) 1px, transparent 1px);
 }
 
+/* Sweeping light beams aligned pixel-for-pixel with the 46px hero sheet grid */
+.cg-hero-light-beams {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.cg-sheet-beam-x,
+.cg-sheet-beam-y {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-color: rgba(52, 211, 153, 0.11);
+  background-image:
+    linear-gradient(to right, rgba(167, 243, 208, 0.52) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(167, 243, 208, 0.52) 1px, transparent 1px);
+  background-size: 46px 46px;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  will-change: -webkit-mask-position, mask-position;
+}
+
+.cg-sheet-beam-x {
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(0, 0, 0, 0.1) 36%,
+    #000000 50%,
+    rgba(0, 0, 0, 0.1) 64%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(0, 0, 0, 0.1) 36%,
+    #000000 50%,
+    rgba(0, 0, 0, 0.1) 64%,
+    transparent 100%
+  );
+  -webkit-mask-size: 260% 100%;
+  mask-size: 260% 100%;
+  animation: cgSheetGlowX 6.5s ease-in-out infinite;
+}
+
+.cg-sheet-beam-y {
+  background-color: rgba(16, 185, 129, 0.09);
+  background-image:
+    linear-gradient(to right, rgba(110, 231, 183, 0.48) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(110, 231, 183, 0.48) 1px, transparent 1px);
+  background-size: 46px 46px;
+  -webkit-mask-image: linear-gradient(
+    180deg,
+    transparent 0%,
+    rgba(0, 0, 0, 0.1) 36%,
+    #000000 50%,
+    rgba(0, 0, 0, 0.1) 64%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    180deg,
+    transparent 0%,
+    rgba(0, 0, 0, 0.1) 36%,
+    #000000 50%,
+    rgba(0, 0, 0, 0.1) 64%,
+    transparent 100%
+  );
+  -webkit-mask-size: 100% 260%;
+  mask-size: 100% 260%;
+  animation: cgSheetGlowY 7.8s ease-in-out infinite;
+  animation-delay: -2.4s;
+}
+
+@keyframes cgSheetGlowX {
+  0% {
+    -webkit-mask-position: 100% 0%;
+    mask-position: 100% 0%;
+  }
+  100% {
+    -webkit-mask-position: 0% 0%;
+    mask-position: 0% 0%;
+  }
+}
+
+@keyframes cgSheetGlowY {
+  0% {
+    -webkit-mask-position: 0% 100%;
+    mask-position: 0% 100%;
+  }
+  100% {
+    -webkit-mask-position: 0% 0%;
+    mask-position: 0% 0%;
+  }
+}
+
+/* Pulsing emerald halo + diagonal sheen around logo, avatar, and login icons */
+@keyframes cgIconGlow {
+  0%, 100% {
+    box-shadow:
+      0 0 0 0 rgba(16, 185, 129, 0.5),
+      0 0 12px 1px rgba(16, 185, 129, 0.32),
+      0 6px 14px rgba(6, 78, 59, 0.24);
+  }
+  50% {
+    box-shadow:
+      0 0 0 5px rgba(52, 211, 153, 0.2),
+      0 0 22px 5px rgba(16, 185, 129, 0.5),
+      0 6px 18px rgba(6, 78, 59, 0.3);
+  }
+}
+
+@keyframes cgIconSheen {
+  0%, 58% {
+    transform: translateX(-150%) skewX(-18deg);
+    opacity: 0;
+  }
+  72% {
+    opacity: 0.72;
+  }
+  100% {
+    transform: translateX(180%) skewX(-18deg);
+    opacity: 0;
+  }
+}
+
+.cg-icon-glow {
+  position: relative;
+  overflow: hidden;
+  animation: cgIconGlow 2.6s ease-in-out infinite;
+}
+
+.cg-icon-glow::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 55%;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.45),
+    transparent
+  );
+  animation: cgIconSheen 3.6s ease-in-out infinite;
+}
+
 .cg-hero-pill {
   background-color: var(--hero-pill-bg);
   border: 1px solid var(--hero-pill-border);
@@ -509,8 +656,17 @@
   .cg-overdue-pulse,
   .cg-check-pop,
   .cg-skeleton,
-  .cg-float {
+  .cg-float,
+  .cg-sheet-beam-x,
+  .cg-sheet-beam-y,
+  .cg-icon-glow,
+  .cg-icon-glow::after {
     animation: none !important;
+  }
+
+  .cg-hero-light-beams,
+  .cg-icon-glow::after {
+    display: none;
   }
 
   * {

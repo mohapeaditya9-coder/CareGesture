@@ -429,7 +429,7 @@ export function LoginScreen({
           <section className="lg:col-span-5 cg-card p-6 sm:p-7 space-y-5" aria-labelledby="returning-login-heading">
             <div className="flex items-start gap-3">
               <div
-                className="w-11 h-11 rounded-xl flex items-center justify-center shrink-0"
+                className="cg-icon-glow w-11 h-11 rounded-xl flex items-center justify-center shrink-0"
                 style={{ backgroundColor: 'var(--brand-tint)', color: 'var(--brand-primary)' }}
               >
                 <LogIn size={20} aria-hidden="true" />

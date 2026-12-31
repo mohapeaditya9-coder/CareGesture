@@ -21,6 +21,11 @@ export function HeroBanner({
         compact ? 'py-7 sm:py-9' : 'py-10 sm:py-14 lg:py-16'
       }`}
     >
+      {/* Sweeping light beams aligned with the 46px sheet/grid background */}
+      <div className="cg-hero-light-beams" aria-hidden="true">
+        <span className="cg-sheet-beam-x" />
+        <span className="cg-sheet-beam-y" />
+      </div>
 
       <div className="relative z-10 max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-8">
         <div

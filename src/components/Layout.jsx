@@ -65,11 +65,10 @@ export function BrandLogo({ brandName = 'CareGesture', onClick, subtitle }) {
   const inner = (
     <>
       <span
-        className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
+        className="cg-icon-glow w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
         style={{
           background: 'var(--logo-bg)',
           color: '#ffffff',
-          boxShadow: '0 6px 16px rgba(6, 78, 59, 0.24)',
         }}
       >
         <Handshake size={22} strokeWidth={2.2} aria-hidden="true" />
@@ -528,7 +527,7 @@ export function Layout({
                 }}
               >
                 <span
-                  className="w-8 h-8 rounded-full flex items-center justify-center text-[12px] font-bold shrink-0"
+                  className="cg-icon-glow w-8 h-8 rounded-full flex items-center justify-center text-[12px] font-bold shrink-0"
                   style={{ background: 'var(--logo-bg)', color: '#ffffff' }}
                   aria-hidden="true"
                 >
