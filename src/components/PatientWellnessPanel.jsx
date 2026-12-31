@@ -51,7 +51,7 @@ export function PatientStatusHeroCard({
 
   return (
     <div
-      className="w-full max-w-[500px] rounded-[24px] p-5 sm:p-6 backdrop-blur-md text-white space-y-4"
+      className="w-full max-w-[500px] rounded-[24px] p-4 sm:p-5 lg:p-6 backdrop-blur-md text-white space-y-4"
       style={{
         backgroundColor: 'rgba(4, 34, 24, 0.62)',
         border: '1px solid rgba(167, 243, 208, 0.26)',
@@ -88,9 +88,9 @@ export function PatientStatusHeroCard({
       </div>
 
       {/* Middle row: Comfort Score ring + Improvement breakdown */}
-      <div className="flex items-center gap-4 pt-1">
-        <div className="relative w-[84px] h-[84px] shrink-0 flex items-center justify-center">
-          <svg width="84" height="84" className="-rotate-90" aria-hidden="true">
+      <div className="flex items-center gap-3 sm:gap-4 pt-1">
+        <div className="relative w-[78px] h-[78px] sm:w-[84px] sm:h-[84px] shrink-0 flex items-center justify-center">
+          <svg viewBox="0 0 84 84" className="w-full h-full -rotate-90" aria-hidden="true">
             <circle
               cx="42"
               cy="42"

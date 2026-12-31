@@ -26,21 +26,21 @@ export function HeroBanner({
         <div
           className={`grid grid-cols-1 ${
             hasRightContent
-              ? 'lg:grid-cols-12 items-center'
+              ? 'md:grid-cols-12 md:items-center'
               : snapshot
                 ? 'xl:grid-cols-12 xl:items-end'
                 : 'lg:grid-cols-1'
-          } gap-6 xl:gap-8`}
+          } gap-6 md:gap-6 xl:gap-8`}
         >
           {/* Left column: Eyebrow, bold headline, subtext, CTA buttons */}
           <div
             className={`${
               hasRightContent
-                ? 'lg:col-span-6'
+                ? 'md:col-span-5 lg:col-span-6'
                 : snapshot
                   ? 'xl:col-span-6'
                   : 'max-w-3xl'
-            } space-y-4 sm:space-y-5`}
+            } space-y-4 sm:space-y-5 min-w-0`}
           >
             {eyebrow && (
               <p className="inline-flex items-center gap-2 text-[12.5px] sm:text-[13px] font-bold uppercase tracking-[0.14em] text-emerald-200/95">
@@ -55,8 +55,8 @@ export function HeroBanner({
             <h1
               className={`cg-display font-extrabold tracking-tight leading-[1.08] ${
                 compact
-                  ? 'text-[28px] sm:text-[34px] lg:text-[36px]'
-                  : 'text-[36px] sm:text-[44px] lg:text-[52px]'
+                  ? 'text-[28px] sm:text-[32px] lg:text-[36px]'
+                  : 'text-[36px] sm:text-[42px] lg:text-[52px]'
               }`}
               style={{ color: 'var(--hero-text)' }}
             >
@@ -79,9 +79,9 @@ export function HeroBanner({
             )}
           </div>
 
-          {/* Right column: Custom slot (landing bedside frame) */}
+          {/* Right column: Custom slot (Patient Status / landing bedside frame) */}
           {hasRightContent && (
-            <div className="lg:col-span-6 flex lg:justify-end">
+            <div className="md:col-span-7 lg:col-span-6 flex md:justify-end min-w-0">
               {rightSlot}
             </div>
           )}
