@@ -12,10 +12,13 @@ import {
   ChevronDown,
   ChevronUp,
   Heart,
+  Pencil,
+  Save,
 } from 'lucide-react'
 import { FilesetResolver, HandLandmarker } from '@mediapipe/tasks-vision'
 import { GestureIcon, HandLandmarkOverlay } from '../components/GestureIcons'
 import { CircularProgressRing, ErrorBanner, SkeletonCard } from '../components/StatusComponents'
+import { Modal } from '../components/ToastAndModal'
 import { PatientImprovementSection } from '../components/PatientWellnessPanel'
 import { REQUEST_TYPES } from '../data/mockData'
 import { classifyHandPose, drawHandLandmarks } from '../utils/handGestureClassifier'
@@ -44,6 +47,8 @@ export function PatientView({
   history = [],
   onSendRequest,
   onOpenCalibration,
+  onUpdateGesture,
+  onOpenStudio,
 }) {
   // 3-state confidence-free patient status: 'idle' | 'holding' | 'sent'
   const [detectionState, setDetectionState] = useState('idle')
@@ -60,6 +65,7 @@ export function PatientView({
   const [isLoading, setIsLoading] = useState(false)
   const [selectedSimGestureId, setSelectedSimGestureId] = useState('thumb_pinky')
   const [showSimControls, setShowSimControls] = useState(false)
+  const [editingGesture, setEditingGesture] = useState(null)
 
   // Refs for real-time video loop (no re-render jitter)
   const videoRef = useRef(null)
@@ -336,8 +342,8 @@ export function PatientView({
 
   const getReqLabel = (id) => t(`requests.${id}.label`)
   const getReqText = (id) => t(`requests.${id}.text`)
-  const getGestureName = (g) => t(`gestures.${g.id}.name`)
-  const getGestureHint = (g) => t(`gestures.${g.id}.hint`)
+  const getGestureName = (g) => g.name || t(`gestures.${g.id}.name`)
+  const getGestureHint = (g) => g.hint || t(`gestures.${g.id}.hint`)
 
   // Simulation helper (works anytime without a webcam)
   const simulateGestureHold = (gestureId) => {
@@ -928,6 +934,25 @@ export function PatientView({
             <button
               type="button"
               onClick={() => {
+                const target =
+                  gestures.find((g) => g.id === selectedSimGestureId) || gestures[0]
+                if (!target) return
+                setEditingGesture({
+                  ...target,
+                  name: getGestureName(target),
+                  hint: getGestureHint(target),
+                  requestText: target.requestText || getReqText(target.mappedRequestId),
+                })
+              }}
+              className="cg-btn-secondary inline-flex items-center gap-2 px-4 py-2.5 min-h-[48px] text-[15px]"
+            >
+              <Pencil size={16} aria-hidden="true" />
+              <span>Edit Gesture</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
                 if (cameraMode === 'live') stopCamera()
                 setCameraError((v) => !v)
                 setModelError(false)
@@ -966,6 +991,186 @@ export function PatientView({
           </div>
         )}
       </section>
+
+      {/* Edit Gesture Modal (opened from Prototype Simulation Controls) */}
+      <Modal
+        open={Boolean(editingGesture)}
+        title={editingGesture ? `Edit Gesture: ${editingGesture.name}` : 'Edit Gesture'}
+        onClose={() => setEditingGesture(null)}
+        footer={
+          <>
+            {onOpenStudio && (
+              <button
+                type="button"
+                onClick={() => {
+                  setEditingGesture(null)
+                  onOpenStudio()
+                }}
+                className="cg-btn-secondary px-3.5 py-2 min-h-[42px] text-[14px] mr-auto"
+              >
+                Open Gesture Studio
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => setEditingGesture(null)}
+              className="cg-btn-secondary px-4 py-2 min-h-[42px] text-[14px]"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              form="proto-edit-gesture-form"
+              className="cg-btn-primary inline-flex items-center gap-1.5 px-4 py-2 min-h-[42px] text-[14px]"
+            >
+              <Save size={15} aria-hidden="true" />
+              <span>Save Gesture</span>
+            </button>
+          </>
+        }
+      >
+        {editingGesture && (
+          <form
+            id="proto-edit-gesture-form"
+            onSubmit={(e) => {
+              e.preventDefault()
+              if (!editingGesture.name.trim()) return
+              onUpdateGesture?.({
+                ...editingGesture,
+                name: editingGesture.name.trim(),
+                hint: editingGesture.hint.trim(),
+                requestText:
+                  editingGesture.requestText.trim() ||
+                  getReqText(editingGesture.mappedRequestId),
+              })
+              setEditingGesture(null)
+            }}
+            className="space-y-4"
+          >
+            <div className="space-y-1">
+              <label
+                htmlFor="proto-gest-name"
+                className="block text-[13.5px] font-semibold"
+                style={{ color: 'var(--text-secondary)' }}
+              >
+                Gesture Name
+              </label>
+              <input
+                id="proto-gest-name"
+                type="text"
+                required
+                value={editingGesture.name}
+                onChange={(e) =>
+                  setEditingGesture((g) => ({ ...g, name: e.target.value }))
+                }
+                className="w-full px-3.5 py-2.5 rounded-xl border text-[14.5px]"
+                style={{
+                  backgroundColor: 'var(--bg-subtle)',
+                  borderColor: 'var(--border-default)',
+                  color: 'var(--text-primary)',
+                }}
+              />
+            </div>
+
+            <div className="space-y-1">
+              <label
+                htmlFor="proto-gest-request"
+                className="block text-[13.5px] font-semibold"
+                style={{ color: 'var(--text-secondary)' }}
+              >
+                Mapped Request
+              </label>
+              <select
+                id="proto-gest-request"
+                value={editingGesture.mappedRequestId}
+                onChange={(e) => {
+                  const nextId = e.target.value
+                  setEditingGesture((g) => ({
+                    ...g,
+                    mappedRequestId: nextId,
+                    requestText: getReqText(nextId),
+                  }))
+                }}
+                className="w-full px-3.5 py-2.5 rounded-xl border text-[14.5px]"
+                style={{
+                  backgroundColor: 'var(--bg-subtle)',
+                  borderColor: 'var(--border-default)',
+                  color: 'var(--text-primary)',
+                }}
+              >
+                {REQUEST_TYPES.map((rt) => (
+                  <option key={rt.id} value={rt.id}>
+                    {rt.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="space-y-1">
+              <label
+                htmlFor="proto-gest-msg"
+                className="block text-[13.5px] font-semibold"
+                style={{ color: 'var(--text-secondary)' }}
+              >
+                Request Message
+              </label>
+              <input
+                id="proto-gest-msg"
+                type="text"
+                value={editingGesture.requestText}
+                onChange={(e) =>
+                  setEditingGesture((g) => ({ ...g, requestText: e.target.value }))
+                }
+                className="w-full px-3.5 py-2.5 rounded-xl border text-[14.5px]"
+                style={{
+                  backgroundColor: 'var(--bg-subtle)',
+                  borderColor: 'var(--border-default)',
+                  color: 'var(--text-primary)',
+                }}
+              />
+            </div>
+
+            <div className="space-y-1">
+              <label
+                htmlFor="proto-gest-hint"
+                className="block text-[13.5px] font-semibold"
+                style={{ color: 'var(--text-secondary)' }}
+              >
+                Hint / Guide Text
+              </label>
+              <input
+                id="proto-gest-hint"
+                type="text"
+                value={editingGesture.hint}
+                onChange={(e) =>
+                  setEditingGesture((g) => ({ ...g, hint: e.target.value }))
+                }
+                className="w-full px-3.5 py-2.5 rounded-xl border text-[14.5px]"
+                style={{
+                  backgroundColor: 'var(--bg-subtle)',
+                  borderColor: 'var(--border-default)',
+                  color: 'var(--text-primary)',
+                }}
+              />
+            </div>
+
+            <label
+              className="inline-flex items-center gap-2.5 text-[14px] font-medium cursor-pointer"
+              style={{ color: 'var(--text-primary)' }}
+            >
+              <input
+                type="checkbox"
+                checked={Boolean(editingGesture.activeForManual)}
+                onChange={(e) =>
+                  setEditingGesture((g) => ({ ...g, activeForManual: e.target.checked }))
+                }
+                className="w-4 h-4 rounded"
+              />
+              <span>Show as Quick Button on Patient screen</span>
+            </label>
+          </form>
+        )}
+      </Modal>
 
       <footer className="text-center pt-2 pb-4">
         <p className="text-[15px] font-medium" style={{ color: 'var(--text-muted)' }}>

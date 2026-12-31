@@ -1,11 +1,9 @@
 import React from 'react'
-import { NetPatternBg } from './NetPatternBg'
+import { HandIconPatternBg } from './HandIconPatternBg'
 
 /**
  * HeroBanner — Original CareGesture Dark Green Header Band
- * Uses a smooth animated net/mesh canvas background, clean typography,
- * optional custom rightSlot (e.g. bedside photo card), or compact inline
- * translucent metric pills on inner screens.
+ * Uses the repeating outline hand-gesture icon pattern over a deep dark green gradient.
  */
 export function HeroBanner({
   eyebrow,
@@ -24,8 +22,8 @@ export function HeroBanner({
         compact ? 'py-7 sm:py-9' : 'py-10 sm:py-14 lg:py-16'
       }`}
     >
-      {/* Animated interconnected net-like mesh background */}
-      <NetPatternBg density={compact ? 0.85 : 1.15} interactive />
+      {/* Repeating outline hand-gesture icon pattern */}
+      <HandIconPatternBg variant="hero" />
 
       <div className="relative z-10 max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-8">
         <div

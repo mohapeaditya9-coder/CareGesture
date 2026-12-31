@@ -775,6 +775,8 @@ export default function App() {
             history={history}
             onSendRequest={handleSendRequest}
             onOpenCalibration={() => setActiveScreen('calibration')}
+            onUpdateGesture={handleUpdateGesture}
+            onOpenStudio={() => handleNavigate('studio')}
           />
         )}
 

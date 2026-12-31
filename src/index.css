@@ -224,14 +224,37 @@
     radial-gradient(circle at 12% 90%, rgba(16, 185, 129, 0.16), transparent 46%);
 }
 
-.cg-net-canvas {
+.cg-hand-pattern-layer {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  display: block;
+  inset: -40px;
   pointer-events: none;
   z-index: 0;
+  opacity: 0.95;
+  animation: cgHandDrift 38s linear infinite;
+}
+
+.cg-hand-pattern-page {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.9;
+}
+
+[data-theme="dark"] .cg-hand-pattern-page svg g {
+  stroke: rgba(110, 231, 183, 0.055);
+}
+
+@keyframes cgHandDrift {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(-28px, -18px, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
 }
 
 .cg-hero-pill {
@@ -493,7 +516,8 @@
   .cg-overdue-pulse,
   .cg-check-pop,
   .cg-skeleton,
-  .cg-float {
+  .cg-float,
+  .cg-hand-pattern-layer {
     animation: none !important;
   }
 
