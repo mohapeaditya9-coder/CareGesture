@@ -104,22 +104,13 @@ export function RequestHistory({ history, t, onExportCsv }) {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-[28px] sm:text-[32px] font-bold tracking-tight" style={{ color: 'var(--text-primary)' }}>
-            {t('history.title')}
-          </h1>
-          <p className="text-[18px]" style={{ color: 'var(--text-secondary)' }}>
-            {t('history.subtitle')}
-          </p>
-        </div>
-
+      <div className="flex flex-wrap items-center justify-end gap-3">
         <button
           type="button"
           onClick={() => onExportCsv(filteredAndSorted)}
-          className="cg-btn-primary inline-flex items-center justify-center gap-2 px-5 py-3 min-h-[52px] text-[17px] self-start sm:self-auto"
+          className="cg-btn-primary inline-flex items-center justify-center gap-2 px-5 py-2.5 min-h-[46px] text-[15px]"
         >
-          <Download size={19} aria-hidden="true" />
+          <Download size={18} aria-hidden="true" />
           <span>{t('history.exportCsv')}</span>
         </button>
       </div>

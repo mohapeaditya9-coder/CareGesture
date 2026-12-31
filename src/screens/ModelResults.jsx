@@ -36,8 +36,8 @@ export function ModelResults({ t }) {
     const ratio = maxMatrixVal > 0 ? val / maxMatrixVal : 0
     if (isDiagonal) {
       return {
-        backgroundColor: `rgba(5, 150, 105, ${0.22 + ratio * 0.72})`,
-        color: ratio > 0.5 ? '#ffffff' : 'var(--text-primary)',
+        backgroundColor: `rgba(6, 78, 59, ${0.22 + ratio * 0.74})`,
+        color: ratio > 0.45 ? '#ffffff' : 'var(--text-primary)',
       }
     }
     if (val === 0) {
@@ -51,18 +51,8 @@ export function ModelResults({ t }) {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <div className="flex flex-wrap items-center gap-3">
-            <h1 className="text-[28px] sm:text-[32px] font-bold tracking-tight" style={{ color: 'var(--text-primary)' }}>
-              {t('results.title')}
-            </h1>
-            <SampleDataBadge t={t} />
-          </div>
-          <p className="text-[18px]" style={{ color: 'var(--text-secondary)' }}>
-            {t('results.subtitle')}
-          </p>
-        </div>
+      <div className="flex flex-wrap items-center justify-end gap-3">
+        <SampleDataBadge t={t} />
       </div>
 
       <div
@@ -228,7 +218,7 @@ export function ModelResults({ t }) {
             )}
             <div className="flex items-center gap-3">
               <span className="inline-flex items-center gap-1.5">
-                <span className="w-3.5 h-3.5 rounded" style={{ backgroundColor: 'rgba(5, 150, 105, 0.85)' }} />
+                <span className="w-3.5 h-3.5 rounded" style={{ backgroundColor: 'rgba(6, 78, 59, 0.88)' }} />
                 {t('results.correctMatch')}
               </span>
               <span className="inline-flex items-center gap-1.5">

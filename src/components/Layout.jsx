@@ -17,16 +17,53 @@ import {
   Heart,
   Home,
   LogIn,
+  Zap,
 } from 'lucide-react'
 import { LANGUAGES } from '../data/translations'
 
 export const NAV_ITEMS = [
-  { id: 'patient', labelKey: 'nav.patient', fullLabelKey: 'nav.patientFull', Icon: Hand },
-  { id: 'family', labelKey: 'nav.family', fullLabelKey: 'nav.familyFull', Icon: Heart },
-  { id: 'caregiver', labelKey: 'nav.caregiver', fullLabelKey: 'nav.caregiverFull', Icon: Bell },
-  { id: 'history', labelKey: 'nav.history', fullLabelKey: 'nav.historyFull', Icon: History },
-  { id: 'studio', labelKey: 'nav.studio', fullLabelKey: 'nav.studioFull', Icon: SlidersHorizontal },
-  { id: 'results', labelKey: 'nav.results', fullLabelKey: 'nav.resultsFull', Icon: BarChart3 },
+  {
+    id: 'patient',
+    labelKey: 'nav.patient',
+    fullLabelKey: 'nav.patientFull',
+    Icon: Hand,
+    iconColor: '#059669',
+  },
+  {
+    id: 'family',
+    labelKey: 'nav.family',
+    fullLabelKey: 'nav.familyFull',
+    Icon: Heart,
+    iconColor: '#e11d48',
+  },
+  {
+    id: 'caregiver',
+    labelKey: 'nav.caregiver',
+    fullLabelKey: 'nav.caregiverFull',
+    Icon: Bell,
+    iconColor: '#d97706',
+  },
+  {
+    id: 'history',
+    labelKey: 'nav.history',
+    fullLabelKey: 'nav.historyFull',
+    Icon: History,
+    iconColor: '#4f46e5',
+  },
+  {
+    id: 'studio',
+    labelKey: 'nav.studio',
+    fullLabelKey: 'nav.studioFull',
+    Icon: SlidersHorizontal,
+    iconColor: '#0d9488',
+  },
+  {
+    id: 'results',
+    labelKey: 'nav.results',
+    fullLabelKey: 'nav.resultsFull',
+    Icon: BarChart3,
+    iconColor: '#16a34a',
+  },
 ]
 
 function getInitials(name = '') {
@@ -34,6 +71,59 @@ function getInitials(name = '') {
   if (!parts.length) return 'U'
   if (parts.length === 1) return parts[0][0].toUpperCase()
   return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase()
+}
+
+/**
+ * Shared BrandLogo — Rounded dark-green gradient badge + two-tone bold wordmark
+ * inspired by the reference header layout.
+ */
+export function BrandLogo({ brandName = 'CareGesture', onClick, subtitle }) {
+  const isDefault = brandName === 'CareGesture'
+  const firstPart = isDefault ? 'Care' : brandName
+  const secondPart = isDefault ? 'Gesture' : ''
+
+  const inner = (
+    <>
+      <span
+        className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
+        style={{
+          background: 'var(--logo-bg)',
+          color: '#ffffff',
+          boxShadow: '0 6px 16px rgba(6, 78, 59, 0.25)',
+        }}
+      >
+        <Handshake size={22} strokeWidth={2.2} aria-hidden="true" />
+      </span>
+      <span className="flex flex-col leading-none">
+        <span className="cg-display text-[21px] font-extrabold tracking-tight whitespace-nowrap">
+          <span style={{ color: 'var(--wordmark-accent)' }}>{firstPart}</span>
+          {secondPart && <span style={{ color: 'var(--wordmark-primary)' }}>{secondPart}</span>}
+        </span>
+        {subtitle && (
+          <span
+            className="text-[11px] font-medium mt-0.5 whitespace-nowrap"
+            style={{ color: 'var(--text-muted)' }}
+          >
+            {subtitle}
+          </span>
+        )}
+      </span>
+    </>
+  )
+
+  if (onClick) {
+    return (
+      <button
+        type="button"
+        onClick={onClick}
+        className="flex items-center gap-2.5 shrink-0 text-left rounded-xl focus-visible:outline-offset-4"
+      >
+        {inner}
+      </button>
+    )
+  }
+
+  return <div className="flex items-center gap-2.5 shrink-0">{inner}</div>
 }
 
 export function Layout({
@@ -52,6 +142,7 @@ export function Layout({
   onOpenDemoHelp,
   session,
   onSignOut,
+  hero = null,
   children,
 }) {
   const [accountOpen, setAccountOpen] = useState(false)
@@ -80,94 +171,84 @@ export function Layout({
 
   return (
     <div className="min-h-screen flex flex-col">
-      {/* Full-width top header bar: Logo + Name + All Nav Options beside logo + Right controls */}
+      {/* Crisp white top navigation bar matching reference layout */}
       <header
         className="sticky top-0 z-30 border-b"
         style={{
           backgroundColor: 'var(--header-bg)',
-          borderColor: 'var(--border-strong)',
-          boxShadow: 'var(--shadow-card)',
+          borderColor: 'var(--header-border)',
+          boxShadow: 'var(--shadow-header)',
         }}
       >
-        <div className="max-w-[1440px] w-full mx-auto px-3 sm:px-5 lg:px-6 h-[68px] flex items-center justify-between gap-2 lg:gap-4">
-          {/* Left: CareGesture logo + name + desktop navigation options right beside it */}
-          <div className="flex items-center gap-3 lg:gap-5 min-w-0">
-            <button
-              type="button"
-              onClick={() => onNavigate('patient')}
-              className="flex items-center gap-2.5 shrink-0 text-left rounded-xl focus-visible:outline-offset-4"
-            >
-              <div
-                className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
-                style={{ backgroundColor: 'var(--logo-bg)', color: '#ffffff' }}
-              >
-                <Handshake size={23} strokeWidth={2.2} aria-hidden="true" />
-              </div>
-              <span
-                className="text-[19px] font-bold tracking-tight whitespace-nowrap"
-                style={{ color: 'var(--text-primary)' }}
-              >
-                {t('brand.name')}
-              </span>
-            </button>
+        <div className="max-w-[1440px] w-full mx-auto px-3 sm:px-5 lg:px-5 h-[70px] flex items-center justify-between gap-2">
+          {/* Left: Brand logo */}
+          <BrandLogo brandName={t('brand.name')} onClick={() => onNavigate('patient')} />
 
-            {/* Horizontal navigation tabs beside the logo (desktop lg+) */}
-            <nav
-              className="hidden lg:flex items-center gap-1"
-              aria-label="Primary navigation"
-            >
-              {NAV_ITEMS.map(({ id, labelKey, fullLabelKey, Icon }) => {
-                const active = activeScreen === id
-                const showBadge = id === 'caregiver' && pendingCount > 0
-                return (
-                  <button
-                    key={id}
-                    type="button"
-                    onClick={() => onNavigate(id)}
-                    aria-current={active ? 'page' : undefined}
-                    title={t(fullLabelKey)}
-                    className="inline-flex items-center gap-1.5 px-2.5 xl:px-3 py-2 rounded-xl text-[14px] xl:text-[15px] font-semibold min-h-[42px] whitespace-nowrap transition-colors"
-                    style={{
-                      backgroundColor: active ? 'var(--bg-surface)' : 'transparent',
-                      color: active ? 'var(--brand-primary)' : 'var(--text-primary)',
-                      boxShadow: active ? 'var(--shadow-card)' : 'none',
-                    }}
-                  >
-                    <Icon size={17} strokeWidth={active ? 2.4 : 2.1} aria-hidden="true" />
-                    <span>{t(labelKey)}</span>
-                    {showBadge && (
-                      <span
-                        className="px-1.5 py-0.5 rounded-full text-[11px] font-bold leading-none"
-                        style={{
-                          backgroundColor:
-                            overdueCount > 0 ? 'var(--status-overdue-bg)' : 'var(--status-pending-bg)',
-                          color:
-                            overdueCount > 0 ? 'var(--status-overdue-fg)' : 'var(--status-pending-fg)',
-                        }}
-                        aria-label={`${pendingCount} pending requests`}
-                      >
-                        {pendingCount}
-                      </span>
-                    )}
-                  </button>
-                )
-              })}
-            </nav>
-          </div>
+          {/* Center: Horizontal pill navigation items with colorful icons */}
+          <nav
+            className="hidden lg:flex items-center gap-0.5 xl:gap-1 min-w-0"
+            aria-label="Primary navigation"
+          >
+            {NAV_ITEMS.map(({ id, labelKey, fullLabelKey, Icon, iconColor }) => {
+              const active = activeScreen === id
+              const showBadge = id === 'caregiver' && pendingCount > 0
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => onNavigate(id)}
+                  aria-current={active ? 'page' : undefined}
+                  title={t(fullLabelKey)}
+                  className="inline-flex items-center gap-1.5 px-2.5 xl:px-3 py-2 rounded-xl text-[13.5px] xl:text-[14px] min-h-[40px] whitespace-nowrap transition-all"
+                  style={{
+                    backgroundColor: active ? 'var(--brand-tint)' : 'transparent',
+                    color: active ? 'var(--brand-primary)' : 'var(--text-primary)',
+                    fontWeight: active ? 700 : 500,
+                  }}
+                >
+                  <Icon
+                    size={15}
+                    strokeWidth={active ? 2.4 : 2.1}
+                    style={{ color: active ? 'var(--brand-primary)' : iconColor }}
+                    aria-hidden="true"
+                  />
+                  <span>{t(labelKey)}</span>
+                  {showBadge && (
+                    <span
+                      className="px-1.5 py-0.5 rounded-full text-[11px] font-bold leading-none"
+                      style={{
+                        backgroundColor:
+                          overdueCount > 0 ? 'var(--status-overdue-bg)' : 'var(--status-pending-bg)',
+                        color:
+                          overdueCount > 0 ? 'var(--status-overdue-fg)' : 'var(--status-pending-fg)',
+                        border: `1px solid ${overdueCount > 0 ? 'var(--status-overdue-border)' : 'var(--status-pending-border)'}`,
+                      }}
+                      aria-label={`${pendingCount} pending requests`}
+                    >
+                      {pendingCount}
+                    </span>
+                  )}
+                </button>
+              )
+            })}
+          </nav>
 
-          {/* Right controls: Language, Theme, Help, Google-style account avatar / Sign in */}
-          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          {/* Right controls: Language, Theme toggle, Help, Account, Dark-green pill CTA */}
+          <div className="flex items-center gap-1.5 shrink-0">
             {/* Language switcher */}
             <div
               className="relative inline-flex items-center rounded-xl border min-h-[40px]"
               style={{
                 backgroundColor: 'var(--bg-surface)',
-                borderColor: 'var(--border-strong)',
+                borderColor: 'var(--border-default)',
               }}
             >
-              <span className="cg-icon-badge w-6 h-6 ml-1.5" aria-hidden="true">
-                <Globe size={14} />
-              </span>
+              <Globe
+                size={15}
+                className="ml-2 shrink-0"
+                style={{ color: 'var(--brand-primary)' }}
+                aria-hidden="true"
+              />
               <label htmlFor="cg-lang-select" className="sr-only">
                 {t('nav.languageLabel')}
               </label>
@@ -176,7 +257,7 @@ export function Layout({
                 value={lang}
                 onChange={(e) => onChangeLang(e.target.value)}
                 aria-label={t('nav.languageLabel')}
-                className="bg-transparent pl-1 pr-1.5 py-1.5 text-[13px] sm:text-[14px] font-semibold cursor-pointer min-h-[38px] focus:outline-none"
+                className="bg-transparent pl-1 pr-2 py-1.5 text-[13px] font-semibold cursor-pointer min-h-[38px] focus:outline-none"
                 style={{ color: 'var(--text-primary)' }}
               >
                 {LANGUAGES.map((l) => (
@@ -197,9 +278,14 @@ export function Layout({
               onClick={onToggleTheme}
               aria-label={theme === 'dark' ? t('nav.lightTheme') : t('nav.darkTheme')}
               title={theme === 'dark' ? t('nav.lightTheme') : t('nav.darkTheme')}
-              className="cg-btn-secondary w-10 h-10 flex items-center justify-center shrink-0"
+              className="w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 transition-colors hover:bg-[var(--brand-tint)]"
+              style={{
+                backgroundColor: 'var(--bg-surface)',
+                borderColor: 'var(--border-default)',
+                color: 'var(--text-primary)',
+              }}
             >
-              {theme === 'dark' ? <Sun size={18} aria-hidden="true" /> : <Moon size={18} aria-hidden="true" />}
+              {theme === 'dark' ? <Sun size={17} aria-hidden="true" /> : <Moon size={17} aria-hidden="true" />}
             </button>
 
             {/* Demo info / help */}
@@ -208,12 +294,17 @@ export function Layout({
               onClick={onOpenDemoHelp}
               aria-label={t('nav.aboutTitle')}
               title={t('nav.aboutTitle')}
-              className="hidden sm:flex cg-btn-secondary w-10 h-10 items-center justify-center shrink-0"
+              className="hidden sm:flex w-10 h-10 rounded-xl border items-center justify-center shrink-0 transition-colors hover:bg-[var(--brand-tint)]"
+              style={{
+                backgroundColor: 'var(--bg-surface)',
+                borderColor: 'var(--border-default)',
+                color: 'var(--text-primary)',
+              }}
             >
-              <HelpCircle size={18} aria-hidden="true" />
+              <HelpCircle size={17} aria-hidden="true" />
             </button>
 
-            {/* Google-style circular Account Avatar & dropdown OR Sign in button */}
+            {/* Account avatar dropdown */}
             {session ? (
               <div className="relative" ref={accountMenuRef}>
                 <button
@@ -222,17 +313,19 @@ export function Layout({
                   aria-expanded={accountOpen}
                   aria-haspopup="menu"
                   aria-label={`${t('nav.signedInAs')} ${session.name}`}
-                  className="inline-flex items-center gap-2 pl-1 pr-1 sm:pr-2.5 py-0.5 rounded-full border transition-all min-h-[42px]"
+                  className="inline-flex items-center gap-2 p-1 2xl:pr-2.5 rounded-full border transition-all min-h-[40px]"
                   style={{
                     backgroundColor: 'var(--bg-surface)',
-                    borderColor: accountOpen ? 'var(--brand-primary)' : 'var(--border-strong)',
+                    borderColor: accountOpen ? 'var(--brand-primary)' : 'var(--border-default)',
                   }}
                 >
                   <span
-                    className="w-8 h-8 rounded-full flex items-center justify-center text-[13px] font-bold shrink-0"
+                    className="w-8 h-8 rounded-full flex items-center justify-center text-[12px] font-bold shrink-0"
                     style={{
-                      backgroundColor:
-                        session.role === 'caregiver' ? 'var(--brand-secondary)' : 'var(--brand-primary)',
+                      background:
+                        session.role === 'caregiver'
+                          ? 'linear-gradient(135deg, #0f7652 0%, #10b981 100%)'
+                          : 'var(--logo-bg)',
                       color: '#ffffff',
                     }}
                     aria-hidden="true"
@@ -240,7 +333,7 @@ export function Layout({
                     {initials}
                   </span>
                   <span
-                    className="hidden xl:inline text-[14px] font-semibold max-w-[110px] truncate"
+                    className="hidden 2xl:inline text-[13px] font-semibold max-w-[90px] truncate"
                     style={{ color: 'var(--text-primary)' }}
                   >
                     {firstName}
@@ -257,16 +350,21 @@ export function Layout({
                       boxShadow: 'var(--shadow-elevated)',
                     }}
                   >
-                    <p className="text-[12px] font-semibold uppercase tracking-wider text-center" style={{ color: 'var(--text-muted)' }}>
+                    <p
+                      className="text-[12px] font-semibold uppercase tracking-wider text-center"
+                      style={{ color: 'var(--text-muted)' }}
+                    >
                       {t('nav.signedInAs')}
                     </p>
 
-                    <div className="flex flex-col items-center text-center gap-2 pb-3 border-b" style={{ borderColor: 'var(--border-default)' }}>
+                    <div
+                      className="flex flex-col items-center text-center gap-2 pb-3 border-b"
+                      style={{ borderColor: 'var(--border-default)' }}
+                    >
                       <div
-                        className="w-16 h-16 rounded-full flex items-center justify-center text-[24px] font-bold"
+                        className="w-14 h-14 rounded-full flex items-center justify-center text-[22px] font-bold"
                         style={{
-                          backgroundColor:
-                            session.role === 'caregiver' ? 'var(--brand-secondary)' : 'var(--brand-primary)',
+                          background: 'var(--logo-bg)',
                           color: '#ffffff',
                         }}
                         aria-hidden="true"
@@ -274,10 +372,10 @@ export function Layout({
                         {initials}
                       </div>
                       <div>
-                        <p className="text-[18px] font-bold" style={{ color: 'var(--text-primary)' }}>
+                        <p className="text-[17px] font-bold" style={{ color: 'var(--text-primary)' }}>
                           {session.name}
                         </p>
-                        <p className="text-[14px] font-medium" style={{ color: 'var(--text-secondary)' }}>
+                        <p className="text-[13px] font-medium" style={{ color: 'var(--text-secondary)' }}>
                           {session.role === 'patient' ? t('nav.patient') : t('nav.caregiver')} • {session.id}
                         </p>
                       </div>
@@ -300,8 +398,31 @@ export function Layout({
                       )}
                     </div>
 
-                    {/* Quick links inside account dropdown */}
                     <div className="space-y-2 pt-1">
+                      <button
+                        type="button"
+                        role="menuitem"
+                        onClick={() => {
+                          setAccountOpen(false)
+                          onRoleChange(session.role === 'patient' ? 'caregiver' : 'patient')
+                        }}
+                        className="w-full inline-flex items-center justify-center gap-2 px-4 py-2 min-h-[42px] rounded-xl font-semibold text-[14px] border transition-colors hover:bg-[var(--brand-tint)]"
+                        style={{
+                          backgroundColor: 'var(--bg-subtle)',
+                          borderColor: 'var(--border-default)',
+                          color: 'var(--text-primary)',
+                        }}
+                      >
+                        {session.role === 'patient' ? (
+                          <HeartHandshake size={16} aria-hidden="true" />
+                        ) : (
+                          <UserCheck size={16} aria-hidden="true" />
+                        )}
+                        <span>
+                          {role === 'patient' ? t('nav.caregiver') : t('nav.patient')}
+                        </span>
+                      </button>
+
                       <button
                         type="button"
                         role="menuitem"
@@ -309,7 +430,7 @@ export function Layout({
                           setAccountOpen(false)
                           onOpenCalibration()
                         }}
-                        className="w-full inline-flex items-center justify-center gap-2 px-4 py-2 min-h-[44px] rounded-xl font-semibold text-[14px] border transition-colors hover:bg-[var(--brand-tint)]"
+                        className="w-full inline-flex items-center justify-center gap-2 px-4 py-2 min-h-[42px] rounded-xl font-semibold text-[14px] border transition-colors hover:bg-[var(--brand-tint)]"
                         style={{
                           backgroundColor: 'var(--bg-subtle)',
                           borderColor: 'var(--border-default)',
@@ -327,7 +448,7 @@ export function Layout({
                           setAccountOpen(false)
                           onSignOut()
                         }}
-                        className="w-full inline-flex items-center justify-center gap-2 px-4 py-2 min-h-[44px] rounded-xl font-semibold text-[14px] border transition-colors hover:bg-[var(--brand-tint)]"
+                        className="w-full inline-flex items-center justify-center gap-2 px-4 py-2 min-h-[42px] rounded-xl font-semibold text-[14px] border transition-colors hover:bg-[var(--brand-tint)]"
                         style={{
                           backgroundColor: 'var(--bg-subtle)',
                           borderColor: 'var(--border-default)',
@@ -345,17 +466,32 @@ export function Layout({
               <button
                 type="button"
                 onClick={onSignOut}
-                className="cg-btn-primary inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[40px] text-[14px] whitespace-nowrap"
+                className="cg-btn-pill-cta inline-flex items-center gap-1.5 px-4 py-2 min-h-[40px] text-[14px] whitespace-nowrap"
               >
-                <LogIn size={16} aria-hidden="true" />
+                <LogIn size={15} aria-hidden="true" />
                 <span>{t('nav.signIn')}</span>
+              </button>
+            )}
+
+            {/* Signature glowing pill primary CTA button (right edge, matching reference) */}
+            {session && (
+              <button
+                type="button"
+                onClick={onOpenCalibration}
+                className="hidden sm:inline-flex cg-btn-pill-cta items-center gap-1.5 px-3.5 py-2 min-h-[40px] text-[13px] whitespace-nowrap"
+              >
+                <Zap size={14} className="text-amber-300" aria-hidden="true" />
+                <span>Calibrate</span>
               </button>
             )}
           </div>
         </div>
       </header>
 
-      {/* Slim sub-strip: Warm Welcome greeting + Role quick switch + prototype note */}
+      {/* Full-width dark green hero slot if provided by screen */}
+      {hero}
+
+      {/* Slim context strip with role quick-switch */}
       <div
         className="border-b"
         style={{
@@ -363,7 +499,7 @@ export function Layout({
           borderColor: 'var(--border-default)',
         }}
       >
-        <div className="max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-2 text-[14px]">
+        <div className="max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-7 py-2 flex flex-wrap items-center justify-between gap-2 text-[13px] sm:text-[14px]">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 min-w-0">
             {session ? (
               <>
@@ -382,9 +518,8 @@ export function Layout({
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
-            {/* Compact Patient / Caregiver role switch */}
             <div
-              className="inline-flex rounded-lg p-0.5 border"
+              className="inline-flex rounded-full p-0.5 border"
               style={{
                 backgroundColor: 'var(--bg-subtle)',
                 borderColor: 'var(--border-default)',
@@ -396,26 +531,26 @@ export function Layout({
                 type="button"
                 onClick={() => onRoleChange('patient')}
                 aria-pressed={role === 'patient'}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[13px] font-semibold transition-colors"
+                className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-[13px] font-semibold transition-colors"
                 style={{
-                  backgroundColor: role === 'patient' ? 'var(--bg-surface)' : 'transparent',
-                  color: role === 'patient' ? 'var(--brand-primary)' : 'var(--text-secondary)',
+                  backgroundColor: role === 'patient' ? 'var(--brand-primary)' : 'transparent',
+                  color: role === 'patient' ? 'var(--brand-primary-fg)' : 'var(--text-secondary)',
                 }}
               >
-                <UserCheck size={14} aria-hidden="true" />
+                <UserCheck size={13} aria-hidden="true" />
                 <span>{t('nav.patient')}</span>
               </button>
               <button
                 type="button"
                 onClick={() => onRoleChange('caregiver')}
                 aria-pressed={role === 'caregiver'}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[13px] font-semibold transition-colors"
+                className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-[13px] font-semibold transition-colors"
                 style={{
-                  backgroundColor: role === 'caregiver' ? 'var(--bg-surface)' : 'transparent',
-                  color: role === 'caregiver' ? 'var(--brand-primary)' : 'var(--text-secondary)',
+                  backgroundColor: role === 'caregiver' ? 'var(--brand-primary)' : 'transparent',
+                  color: role === 'caregiver' ? 'var(--brand-primary-fg)' : 'var(--text-secondary)',
                 }}
               >
-                <HeartHandshake size={14} aria-hidden="true" />
+                <HeartHandshake size={13} aria-hidden="true" />
                 <span>{t('nav.caregiver')}</span>
               </button>
             </div>
@@ -431,7 +566,7 @@ export function Layout({
       {/* Main full-width page content */}
       <main
         id="main-content"
-        className="flex-1 px-4 sm:px-6 lg:px-8 py-6 pb-28 lg:pb-10 max-w-[1400px] w-full mx-auto"
+        className="flex-1 px-4 sm:px-6 lg:px-8 py-6 pb-28 lg:pb-12 max-w-[1400px] w-full mx-auto"
       >
         {children}
       </main>
@@ -442,11 +577,11 @@ export function Layout({
         style={{
           backgroundColor: 'var(--bg-surface)',
           borderColor: 'var(--border-default)',
-          boxShadow: '0 -2px 12px rgba(6, 78, 59, 0.08)',
+          boxShadow: '0 -4px 16px rgba(6, 40, 28, 0.08)',
         }}
         aria-label="Mobile navigation"
       >
-        {NAV_ITEMS.map(({ id, labelKey, Icon }) => {
+        {NAV_ITEMS.map(({ id, labelKey, Icon, iconColor }) => {
           const active = activeScreen === id
           const showBadge = id === 'caregiver' && pendingCount > 0
           return (
@@ -455,15 +590,18 @@ export function Layout({
               type="button"
               onClick={() => onNavigate(id)}
               aria-current={active ? 'page' : undefined}
-              className="relative flex flex-col items-center justify-center gap-1 py-2.5 px-1 min-h-[64px] text-[11px] sm:text-[12px] font-semibold"
+              className="relative flex flex-col items-center justify-center gap-1 py-2.5 px-1 min-h-[64px] text-[11px] sm:text-[12px] font-semibold transition-colors"
               style={{
                 color: active ? 'var(--brand-primary)' : 'var(--text-secondary)',
                 backgroundColor: active ? 'var(--brand-tint)' : 'transparent',
               }}
             >
-              <span className="cg-icon-badge w-7 h-7">
-                <Icon size={16} strokeWidth={active ? 2.4 : 2.1} aria-hidden="true" />
-              </span>
+              <Icon
+                size={19}
+                strokeWidth={active ? 2.4 : 2.1}
+                style={{ color: active ? 'var(--brand-primary)' : iconColor }}
+                aria-hidden="true"
+              />
               <span className="truncate max-w-full">{t(labelKey)}</span>
               {showBadge && (
                 <span

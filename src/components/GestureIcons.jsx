@@ -125,12 +125,12 @@ export function GestureIcon({ type, size = 32, className = '', label }) {
  */
 export function HandLandmarkOverlay({ active = false, detected = false, pose = 'assistance' }) {
   const strokeColor = active
-    ? 'var(--brand-primary)'
+    ? '#10b981'
     : detected
-      ? 'rgba(122, 224, 234, 0.85)'
-      : 'rgba(200, 224, 230, 0.25)'
+      ? 'rgba(52, 211, 153, 0.88)'
+      : 'rgba(167, 243, 208, 0.34)'
 
-  const jointColor = active ? '#6ee7b7' : detected ? '#7ae0ea' : 'rgba(200, 224, 230, 0.28)'
+  const jointColor = active ? '#6ee7b7' : detected ? '#34d399' : 'rgba(167, 243, 208, 0.42)'
 
   // Pose-inspired landmark coordinates in a 320x260 viewBox
   const poses = {

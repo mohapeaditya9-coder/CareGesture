@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
-import { AlertTriangle, Check } from 'lucide-react'
+import { AlertTriangle, Check, Sparkles, Bell, SlidersHorizontal } from 'lucide-react'
 import { Layout } from './components/Layout'
+import { HeroBanner } from './components/HeroBanner'
 import { ToastContainer, Modal } from './components/ToastAndModal'
 import { PatientView } from './screens/PatientView'
 import { CaregiverDashboard } from './screens/CaregiverDashboard'
@@ -443,6 +444,147 @@ export default function App() {
 
   const pendingCount = queue.length
   const overdueCount = queue.filter((r) => r.escalationLevel >= 2).length
+  const avgResponseSec = useMemo(() => {
+    const valid = history.filter((h) => typeof h.responseTimeSec === 'number')
+    if (!valid.length) return 42
+    return Math.round(valid.reduce((sum, h) => sum + h.responseTimeSec, 0) / valid.length)
+  }, [history])
+  const activeGesturesCount = gestures.filter((g) => g.mappedRequestId !== 'neutral').length
+  const activeRoomLabel = session?.role === 'patient'
+    ? String(session.room || 'Room 204').split('•')[0].trim()
+    : 'Room 204'
+
+  const loginStats = {
+    gesturesCount: activeGesturesCount,
+    pendingCount,
+    avgResponseSec,
+    activeRoom: activeRoomLabel,
+  }
+
+  const nowStamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+
+  const screenHero = useMemo(() => {
+    switch (activeScreen) {
+      case 'patient':
+        return (
+          <HeroBanner
+            compact
+            eyebrow="Live Hand-Gesture Communication"
+            title={t('patient.title')}
+            subtitle={t('patient.subtitle')}
+            actions={
+              <>
+                <button
+                  type="button"
+                  onClick={() => setActiveScreen('calibration')}
+                  className="cg-hero-btn-white inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] text-[14px]"
+                >
+                  <Sparkles size={15} aria-hidden="true" />
+                  <span>{t('patient.setupBtn')}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleNavigate('caregiver')}
+                  className="cg-hero-btn-glass inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] text-[14px]"
+                >
+                  <Bell size={15} aria-hidden="true" />
+                  <span>{t('nav.caregiverFull')}</span>
+                </button>
+              </>
+            }
+            snapshot={{
+              title: 'Live Care Snapshot',
+              statusLabel: 'Active Session',
+              metrics: [
+                { label: 'Active Gestures', value: activeGesturesCount, color: 'var(--brand-primary)' },
+                { label: 'Avg Response', value: avgResponseSec, unit: 'sec', color: '#059669', unitColor: '#047857' },
+                { label: 'Pending Alerts', value: pendingCount, color: overdueCount > 0 ? 'var(--status-overdue-fg)' : 'var(--text-primary)' },
+                { label: 'Room', value: activeRoomLabel, color: 'var(--text-primary)' },
+              ],
+              footer: `Updated: ${nowStamp} • On-device MediaPipe`,
+            }}
+          />
+        )
+      case 'caregiver':
+        return (
+          <HeroBanner
+            compact
+            eyebrow="Real-Time Escalation Monitor"
+            title={t('caregiver.title')}
+            subtitle={t('caregiver.subtitle')}
+            snapshot={{
+              title: 'Queue Snapshot',
+              statusLabel: overdueCount > 0 ? `${overdueCount} Overdue` : 'Queue Active',
+              metrics: [
+                { label: t('caregiver.pendingLabel'), value: pendingCount, color: 'var(--brand-primary)' },
+                { label: t('caregiver.ackTodayLabel'), value: acknowledgedTodayCount, color: '#059669' },
+                { label: t('caregiver.overdueLabel'), value: overdueCount, color: overdueCount > 0 ? 'var(--status-overdue-fg)' : 'var(--text-primary)' },
+                { label: 'Avg Response', value: avgResponseSec, unit: 'sec', color: 'var(--text-primary)' },
+              ],
+              footer: `Updated: ${nowStamp} • Live prototype feed`,
+            }}
+          />
+        )
+      case 'family':
+        return (
+          <HeroBanner
+            compact
+            eyebrow="Connected Family Care"
+            title={t('nav.familyFull')}
+            subtitle="Follow live comfort updates and send reassuring notes directly to the bedside."
+          />
+        )
+      case 'history':
+        return (
+          <HeroBanner
+            compact
+            eyebrow="Complete Care Audit Log"
+            title={t('nav.historyFull')}
+            subtitle="Search, filter, sort, and export past patient gesture and button requests."
+          />
+        )
+      case 'studio':
+        return (
+          <HeroBanner
+            compact
+            eyebrow="Personalized Gesture Mapping"
+            title={t('nav.studioFull')}
+            subtitle="Remap hand poses, customize spoken request labels, and tune detection comfort."
+            actions={
+              <button
+                type="button"
+                onClick={() => setActiveScreen('calibration')}
+                className="cg-hero-btn-white inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] text-[14px]"
+              >
+                <SlidersHorizontal size={15} aria-hidden="true" />
+                <span>{t('nav.calibration')}</span>
+              </button>
+            }
+          />
+        )
+      case 'calibration':
+        return (
+          <HeroBanner
+            compact
+            eyebrow="Guided 4-Step Setup"
+            title={t('nav.calibration')}
+            subtitle="Tailor lighting and gesture hold comfort for effortless bedside detection."
+          />
+        )
+      case 'results':
+        return (
+          <HeroBanner
+            compact
+            eyebrow="Prototype Evaluation Metrics"
+            title={t('results.title')}
+            subtitle={t('results.subtitle')}
+          />
+        )
+      default:
+        return null
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeScreen, lang, activeGesturesCount, avgResponseSec, pendingCount, overdueCount, acknowledgedTodayCount, activeRoomLabel, tick])
 
   if (showLogin) {
     return (
@@ -455,6 +597,11 @@ export default function App() {
           onToggleTheme={() => setTheme((prev) => (prev === 'light' ? 'dark' : 'light'))}
           onLogin={handleLogin}
           onSkip={() => setShowLogin(false)}
+          onNavigateDirect={(screenId) => {
+            setShowLogin(false)
+            handleNavigate(screenId)
+          }}
+          stats={loginStats}
         />
         <ToastContainer toasts={toasts} onDismiss={dismissToast} />
       </>
@@ -479,6 +626,7 @@ export default function App() {
         onOpenDemoHelp={() => setDemoModalOpen(true)}
         session={session}
         onSignOut={handleSignOut}
+        hero={screenHero}
       >
         {activeScreen === 'patient' && (
           <PatientView

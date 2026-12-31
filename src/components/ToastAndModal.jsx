@@ -114,7 +114,7 @@ export function Modal({ open, title, onClose, children, footer }) {
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center p-4"
-      style={{ backgroundColor: 'rgba(8, 22, 27, 0.56)', backdropFilter: 'blur(3px)' }}
+      style={{ backgroundColor: 'rgba(4, 24, 17, 0.58)', backdropFilter: 'blur(4px)' }}
       role="presentation"
       onClick={onClose}
     >

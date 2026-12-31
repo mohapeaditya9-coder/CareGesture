@@ -97,35 +97,24 @@ export function GestureStudio({ gestures, settings, t, onSave, onReset }) {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-[28px] sm:text-[32px] font-bold tracking-tight" style={{ color: 'var(--text-primary)' }}>
-            {t('studio.title')}
-          </h1>
-          <p className="text-[18px]" style={{ color: 'var(--text-secondary)' }}>
-            {t('studio.subtitle')}
-          </p>
-        </div>
+      <div className="flex flex-wrap items-center justify-end gap-3">
+        <button
+          type="button"
+          onClick={handleReset}
+          className="cg-btn-secondary inline-flex items-center gap-2 px-5 py-2.5 min-h-[46px] text-[15px]"
+        >
+          <RotateCcw size={17} aria-hidden="true" />
+          <span>{t('common.resetDefaults')}</span>
+        </button>
 
-        <div className="flex flex-wrap items-center gap-3">
-          <button
-            type="button"
-            onClick={handleReset}
-            className="cg-btn-secondary inline-flex items-center gap-2 px-5 py-3 min-h-[52px] text-[17px]"
-          >
-            <RotateCcw size={18} aria-hidden="true" />
-            <span>{t('common.resetDefaults')}</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={handleSave}
-            className="cg-btn-primary inline-flex items-center gap-2 px-6 py-3 min-h-[52px] text-[17px]"
-          >
-            <Save size={18} aria-hidden="true" />
-            <span>{dirty ? t('common.saveDirty') : t('common.save')}</span>
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={handleSave}
+          className="cg-btn-primary inline-flex items-center gap-2 px-6 py-2.5 min-h-[46px] text-[15px]"
+        >
+          <Save size={17} aria-hidden="true" />
+          <span>{dirty ? t('common.saveDirty') : t('common.save')}</span>
+        </button>
       </div>
 
       <div

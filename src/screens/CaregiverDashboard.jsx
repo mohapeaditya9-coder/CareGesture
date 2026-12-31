@@ -95,29 +95,24 @@ export function CaregiverDashboard({
         </div>
       )}
 
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-[28px] sm:text-[32px] font-bold tracking-tight" style={{ color: 'var(--text-primary)' }}>
-            {t('caregiver.title')}
-          </h1>
-          <p className="text-[18px]" style={{ color: 'var(--text-secondary)' }}>
-            {t('caregiver.subtitle')}
-          </p>
-        </div>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <span className="text-[14px] font-semibold" style={{ color: 'var(--text-muted)' }}>
+          {t('caregiver.escalationHint')}
+        </span>
 
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2.5">
           <button
             type="button"
             onClick={onToggleSpeech}
             aria-pressed={speechEnabled}
-            className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[48px] rounded-xl font-semibold text-[16px] border transition-colors"
+            className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-xl font-semibold text-[15px] border transition-colors"
             style={{
               backgroundColor: speechEnabled ? 'var(--brand-tint)' : 'var(--bg-surface)',
               color: speechEnabled ? 'var(--brand-primary)' : 'var(--text-secondary)',
               borderColor: speechEnabled ? 'var(--brand-primary)' : 'var(--border-strong)',
             }}
           >
-            <Bell size={18} aria-hidden="true" />
+            <Bell size={17} aria-hidden="true" />
             <span>{speechEnabled ? t('caregiver.speakOn') : t('caregiver.speakOff')}</span>
           </button>
 
@@ -126,14 +121,14 @@ export function CaregiverDashboard({
             onClick={onToggleMute}
             aria-pressed={muted}
             aria-label={muted ? t('caregiver.soundOn') : t('caregiver.muted')}
-            className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[48px] rounded-xl font-semibold text-[16px] border transition-colors"
+            className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-xl font-semibold text-[15px] border transition-colors"
             style={{
               backgroundColor: muted ? 'var(--status-neutral-bg)' : 'var(--bg-surface)',
               color: muted ? 'var(--status-neutral-fg)' : 'var(--text-primary)',
               borderColor: 'var(--border-strong)',
             }}
           >
-            {muted ? <VolumeX size={18} aria-hidden="true" /> : <Volume2 size={18} aria-hidden="true" />}
+            {muted ? <VolumeX size={17} aria-hidden="true" /> : <Volume2 size={17} aria-hidden="true" />}
             <span>{muted ? t('caregiver.muted') : t('caregiver.soundOn')}</span>
           </button>
         </div>

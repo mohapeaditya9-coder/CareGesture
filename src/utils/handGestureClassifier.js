@@ -148,7 +148,7 @@ export function classifyHandPose(lm) {
 }
 
 /**
- * Draw crisp medical-teal 21-point hand skeleton onto the overlay canvas.
+ * Draw crisp emerald-green 21-point hand skeleton onto the overlay canvas.
  */
 export function drawHandLandmarks(ctx, landmarks, width, height, state = 'idle') {
   ctx.clearRect(0, 0, width, height)
@@ -159,14 +159,14 @@ export function drawHandLandmarks(ctx, landmarks, width, height, state = 'idle')
       ? '#34d399'
       : state === 'holding'
         ? '#fbbf24'
-        : '#5eead4'
+        : '#10b981'
 
   const jointColor =
     state === 'sent'
       ? '#a7f3d0'
       : state === 'holding'
         ? '#fde68a'
-        : '#ccfbf1'
+        : '#d1fae5'
 
   ctx.save()
   ctx.lineWidth = 3

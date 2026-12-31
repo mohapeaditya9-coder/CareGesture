@@ -437,28 +437,6 @@ export function PatientView({
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-[28px] sm:text-[32px] font-bold tracking-tight" style={{ color: 'var(--text-primary)' }}>
-            {t('patient.title')}
-          </h1>
-          <p className="text-[18px]" style={{ color: 'var(--text-secondary)' }}>
-            {t('patient.subtitle')}
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2.5">
-          <button
-            type="button"
-            onClick={onOpenCalibration}
-            className="cg-btn-secondary inline-flex items-center justify-center gap-2 px-5 py-3 min-h-[52px] text-[17px]"
-          >
-            <Sparkles size={19} aria-hidden="true" />
-            <span>{t('patient.setupBtn')}</span>
-          </button>
-        </div>
-      </div>
-
       {/* Error banners */}
       {cameraError && (
         <div className="space-y-2">
@@ -549,7 +527,7 @@ export function PatientView({
             <div className="absolute top-4 left-4 right-4 flex items-center justify-between gap-2 z-10">
               <span
                 className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-[14px] font-semibold"
-                style={{ backgroundColor: 'rgba(10, 26, 32, 0.76)', color: '#edf5f7' }}
+                style={{ backgroundColor: 'rgba(4, 34, 24, 0.8)', color: '#ecfdf5' }}
               >
                 <span
                   className="w-2.5 h-2.5 rounded-full"
@@ -578,7 +556,7 @@ export function PatientView({
               {cameraMode === 'live' && inCooldown && (
                 <span
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[13px] font-semibold"
-                  style={{ backgroundColor: 'rgba(20, 99, 56, 0.85)', color: '#d1fae5' }}
+                  style={{ backgroundColor: 'rgba(6, 78, 59, 0.9)', color: '#d1fae5' }}
                 >
                   {t('patient.cooldownPause')}
                 </span>
@@ -596,7 +574,7 @@ export function PatientView({
                   </div>
                 ) : cameraMode === 'loading' ? (
                   <div className="space-y-3">
-                    <Loader2 size={46} className="mx-auto animate-spin text-teal-300" aria-hidden="true" />
+                    <Loader2 size={46} className="mx-auto animate-spin text-emerald-300" aria-hidden="true" />
                     <p className="text-[18px] font-semibold">{t('patient.startingCamera')}</p>
                   </div>
                 ) : (
@@ -615,7 +593,7 @@ export function PatientView({
             {cameraMode === 'live' && detectionState === 'idle' && !inCooldown && (
               <p
                 className="absolute bottom-4 left-1/2 -translate-x-1/2 z-10 text-[15px] font-medium px-4 py-1.5 rounded-full whitespace-nowrap"
-                style={{ backgroundColor: 'rgba(10, 26, 32, 0.72)', color: '#d7ebef' }}
+                style={{ backgroundColor: 'rgba(4, 34, 24, 0.76)', color: '#d6ede3' }}
               >
                 {t('patient.placeHand')}
               </p>

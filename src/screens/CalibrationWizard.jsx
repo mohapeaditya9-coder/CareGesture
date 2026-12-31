@@ -96,20 +96,11 @@ export function CalibrationWizard({ gestures, t, onComplete, onCancel }) {
 
   return (
     <div className="max-w-4xl mx-auto space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-[28px] sm:text-[32px] font-bold tracking-tight" style={{ color: 'var(--text-primary)' }}>
-            {t('calibration.title')}
-          </h1>
-          <p className="text-[18px]" style={{ color: 'var(--text-secondary)' }}>
-            {t('calibration.subtitle')}
-          </p>
-        </div>
-
+      <div className="flex flex-wrap items-center justify-end gap-3">
         <button
           type="button"
           onClick={onCancel}
-          className="cg-btn-secondary px-4 py-2.5 min-h-[48px] text-[16px]"
+          className="cg-btn-secondary px-4 py-2.5 min-h-[44px] text-[15px]"
         >
           {t('calibration.skipSetup')}
         </button>

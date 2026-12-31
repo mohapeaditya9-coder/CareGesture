@@ -145,22 +145,13 @@ export function FamilyView({
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
-          <h1 className="text-[28px] sm:text-[32px] font-bold tracking-tight" style={{ color: 'var(--text-primary)' }}>
-            {t('family.title')}
-          </h1>
-          <p className="text-[18px]" style={{ color: 'var(--text-secondary)' }}>
-            {t('family.subtitle')}
-          </p>
-        </div>
-
+      {/* Patient context badge */}
+      <div className="flex flex-wrap items-center justify-end gap-3">
         <span
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-[15px] font-semibold self-start sm:self-auto"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-[14px] font-semibold"
           style={{ backgroundColor: 'var(--brand-tint)', color: 'var(--brand-primary)' }}
         >
-          <Home size={17} aria-hidden="true" />
+          <Home size={16} aria-hidden="true" />
           <span>
             {patient.name} • {patient.id} • {patient.room}
           </span>
