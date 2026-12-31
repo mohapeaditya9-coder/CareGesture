@@ -11,6 +11,8 @@ import { CalibrationWizard } from './screens/CalibrationWizard'
 import { ModelResults } from './screens/ModelResults'
 import { LoginScreen } from './screens/LoginScreen'
 import { FamilyView } from './screens/FamilyView'
+import { NotificationsView } from './screens/NotificationsView'
+import { DatabaseView } from './screens/DatabaseView'
 import {
   DEFAULT_GESTURES,
   DEFAULT_SETTINGS,
@@ -580,11 +582,45 @@ export default function App() {
             subtitle={t('results.subtitle')}
           />
         )
+      case 'notifications':
+        return (
+          <HeroBanner
+            compact
+            eyebrow="Live Alert Center"
+            title="Notifications"
+            subtitle="Review urgent alerts, pending requests, family notes, and voice alert preferences."
+            snapshot={{
+              metrics: [
+                { label: 'Active Alerts', value: pendingCount },
+                { label: 'Urgent', value: overdueCount },
+                { label: 'Family Notes', value: familyNotes.length },
+                { label: 'Sound', value: muted ? 'Muted' : 'On' },
+              ],
+            }}
+          />
+        )
+      case 'database':
+        return (
+          <HeroBanner
+            compact
+            eyebrow="Local Prototype Storage"
+            title="Care Database"
+            subtitle="Browse combined request logs, saved patient & caregiver profiles, and gesture mappings."
+            snapshot={{
+              metrics: [
+                { label: 'Requests', value: queue.length + history.length },
+                { label: 'Live Queue', value: queue.length },
+                { label: 'History Rows', value: history.length },
+                { label: 'Gestures', value: gestures.length },
+              ],
+            }}
+          />
+        )
       default:
         return null
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeScreen, lang, activeGesturesCount, avgResponseSec, pendingCount, overdueCount, acknowledgedTodayCount, activeRoomLabel, tick])
+  }, [activeScreen, lang, activeGesturesCount, avgResponseSec, pendingCount, overdueCount, acknowledgedTodayCount, activeRoomLabel, familyNotes.length, muted, queue.length, history.length, gestures.length, tick])
 
   if (showLogin) {
     return (
@@ -679,6 +715,43 @@ export default function App() {
 
         {activeScreen === 'history' && (
           <RequestHistory history={history} t={t} onExportCsv={handleExportCsv} />
+        )}
+
+        {activeScreen === 'notifications' && (
+          <NotificationsView
+            queue={queue}
+            familyNotes={familyNotes}
+            speechEnabled={speechEnabled}
+            muted={muted}
+            onToggleSpeech={() => {
+              setSpeechEnabled((s) => {
+                const next = !s
+                addToast({
+                  message: next ? t('toasts.speechOn') : t('toasts.speechOff'),
+                  variant: 'info',
+                  duration: 3000,
+                })
+                return next
+              })
+            }}
+            onToggleMute={() => setMuted((m) => !m)}
+            onAcknowledge={handleAcknowledge}
+            onSimulateOverdue={handleSimulateOverdue}
+            onSpeakText={speakText}
+            onOpenCaregiver={() => handleNavigate('caregiver')}
+            t={t}
+            tick={tick}
+          />
+        )}
+
+        {activeScreen === 'database' && (
+          <DatabaseView
+            queue={queue}
+            history={history}
+            gestures={gestures}
+            onExportCsv={handleExportCsv}
+            t={t}
+          />
         )}
 
         {activeScreen === 'studio' && (

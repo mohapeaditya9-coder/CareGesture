@@ -12,7 +12,6 @@ import {
   Play,
   BarChart3,
   ArrowDown,
-  Search,
   Zap,
   Hand,
   Bell,
@@ -321,56 +320,17 @@ export function LoginScreen({
         </div>
       </header>
 
-      {/* Signature Dark Green Gradient Hero Section with Floating 2x2 Snapshot Card */}
+      {/* Original CareGesture Dark Green Hero with Animated Net Pattern */}
       <HeroBanner
-        eyebrow="Next-Gen Assistive Hand-Gesture Care"
-        title="Understand Patient Needs in Real Time with Precision"
+        eyebrow="Assistive Hand-Gesture Communication"
+        title="Simple hand gestures, instant bedside care."
         subtitle={t('login.subtitle')}
-        searchSlot={
-          <form
-            onSubmit={handleHeroQuickSubmit}
-            className="cg-hero-search-shell p-1.5 flex items-center gap-2"
-          >
-            <div className="flex-1 flex items-center gap-2 bg-white rounded-full px-4 py-2.5 min-h-[46px]">
-              <Search size={17} className="text-emerald-800 shrink-0" aria-hidden="true" />
-              <label htmlFor="hero-quick-id" className="sr-only">
-                {t('login.loginIdLabel')}
-              </label>
-              <input
-                id="hero-quick-id"
-                type="text"
-                value={heroQuickId}
-                onChange={(e) => setHeroQuickId(e.target.value)}
-                placeholder="Enter ID (e.g. PT-204, CG-108)..."
-                className="w-full bg-transparent text-[14.5px] font-medium text-[#0f241c] placeholder:text-[#5c786d] focus:outline-none"
-              />
-            </div>
-            <button
-              type="submit"
-              className="inline-flex items-center gap-1.5 px-5 py-2.5 min-h-[46px] rounded-full text-[14px] font-bold text-white shrink-0 transition-transform hover:scale-[1.02]"
-              style={{
-                background: 'linear-gradient(135deg, #064e3b 0%, #0d7a51 100%)',
-                boxShadow: '0 6px 16px rgba(3, 38, 27, 0.35)',
-              }}
-            >
-              <span>Open App</span>
-              <ArrowRight size={15} aria-hidden="true" />
-            </button>
-          </form>
-        }
-        tagsLabel="Quick Access:"
-        tags={[
-          { label: 'PT-204 Patient', onClick: () => onLogin(DEMO_PATIENT) },
-          { label: 'CG-108 Caregiver', onClick: () => onLogin(DEMO_CAREGIVER) },
-          { label: 'Family View', onClick: () => jumpToScreen('family') },
-          { label: 'Gesture Studio', onClick: () => jumpToScreen('studio') },
-        ]}
         actions={
           <>
             <button
               type="button"
               onClick={() => onLogin(DEMO_PATIENT)}
-              className="cg-hero-btn-white inline-flex items-center gap-2 px-4 py-2.5 min-h-[46px] text-[14px] whitespace-nowrap"
+              className="cg-hero-btn-white inline-flex items-center gap-2 px-5 py-3 min-h-[48px] text-[14.5px] whitespace-nowrap"
             >
               <Play size={15} fill="currentColor" aria-hidden="true" />
               <span>{t('login.demoPatientBtn')}</span>
@@ -378,7 +338,7 @@ export function LoginScreen({
             <button
               type="button"
               onClick={() => onLogin(DEMO_CAREGIVER)}
-              className="cg-hero-btn-glass inline-flex items-center gap-2 px-4 py-2.5 min-h-[46px] text-[14px] whitespace-nowrap"
+              className="cg-hero-btn-glass inline-flex items-center gap-2 px-5 py-3 min-h-[48px] text-[14.5px] whitespace-nowrap"
             >
               <BarChart3 size={15} aria-hidden="true" />
               <span>{t('login.demoCaregiverBtn')}</span>
@@ -388,42 +348,51 @@ export function LoginScreen({
               onClick={() =>
                 document.getElementById('login-auth-section')?.scrollIntoView({ behavior: 'smooth' })
               }
-              className="cg-hero-btn-glass inline-flex items-center gap-2 px-4 py-2.5 min-h-[46px] text-[14px] whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 px-3 py-2.5 min-h-[44px] text-[14px] font-semibold text-emerald-100 hover:text-white underline underline-offset-4 whitespace-nowrap"
             >
-              <ArrowDown size={15} className="text-amber-300" aria-hidden="true" />
-              <span>Sign In</span>
+              <span>Sign in below</span>
+              <ArrowDown size={14} aria-hidden="true" />
             </button>
           </>
         }
-        snapshot={{
-          title: 'Live Care Snapshot',
-          statusLabel: 'Active Prototype',
-          metrics: [
-            {
-              label: 'Gestures Ready',
-              value: stats.gesturesCount,
-              color: 'var(--brand-primary)',
-            },
-            {
-              label: 'Avg Response',
-              value: stats.avgResponseSec,
-              unit: 'sec',
-              color: '#059669',
-              unitColor: '#047857',
-            },
-            {
-              label: 'Pending Alerts',
-              value: stats.pendingCount,
-              color: 'var(--text-primary)',
-            },
-            {
-              label: 'Primary Room',
-              value: stats.activeRoom,
-              color: 'var(--text-primary)',
-            },
-          ],
-          footer: `Last synced: Today ${nowStamp} • Local prototype`,
-        }}
+        rightSlot={
+          <div className="w-full max-w-[540px] rounded-[24px] overflow-hidden border border-emerald-200/25 shadow-[0_24px_60px_rgba(2,26,18,0.42)] bg-[#06291e]/60 backdrop-blur-md">
+            <div className="relative aspect-[16/10] overflow-hidden">
+              <img
+                src={heroImage}
+                alt="A caregiver gently holding an elderly patient's hands at the bedside"
+                className="w-full h-full object-cover object-[50%_58%] block"
+              />
+              <div
+                className="absolute inset-x-0 bottom-0 h-24 pointer-events-none"
+                style={{
+                  background: 'linear-gradient(to top, rgba(3, 38, 27, 0.85), transparent)',
+                }}
+              />
+              <span className="absolute top-3.5 left-3.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[12px] font-semibold text-white bg-[#03261b]/75 border border-emerald-200/30 backdrop-blur-md">
+                <span className="w-2 h-2 rounded-full bg-emerald-400" aria-hidden="true" />
+                <span>{stats.activeRoom} • Ready</span>
+              </span>
+            </div>
+            <div className="grid grid-cols-3 divide-x divide-emerald-200/20 px-2 py-3.5 text-center text-white">
+              <div>
+                <p className="cg-display text-[20px] font-extrabold tabular-nums">{stats.gesturesCount}</p>
+                <p className="text-[11.5px] font-medium text-emerald-100/80">Gestures</p>
+              </div>
+              <div>
+                <p className="cg-display text-[20px] font-extrabold tabular-nums">{stats.pendingCount}</p>
+                <p className="text-[11.5px] font-medium text-emerald-100/80">Pending</p>
+              </div>
+              <div>
+                <p className="cg-display text-[20px] font-extrabold tabular-nums">
+                  {stats.avgResponseSec}
+                  <span className="text-[12px] font-semibold text-emerald-200 ml-0.5">s</span>
+                </p>
+                <p className="text-[11.5px] font-medium text-emerald-100/80">Avg reply</p>
+              </div>
+            </div>
+          </div>
+        }
       />
 
       {/* Main Content Area below Hero */}
@@ -431,47 +400,27 @@ export function LoginScreen({
         id="login-auth-section"
         className="max-w-[1360px] w-full mx-auto py-8 sm:py-10 px-4 sm:px-6 lg:px-8 space-y-8 flex-1"
       >
-        {/* Warm bedside preview strip */}
-        <div
-          className="cg-card overflow-hidden grid grid-cols-1 md:grid-cols-12 items-center"
-        >
-          <div className="md:col-span-5 aspect-[16/9] md:aspect-auto md:h-full overflow-hidden">
-            <img
-              src={heroImage}
-              alt="A caregiver gently holding an elderly patient's hands at the bedside"
-              className="w-full h-full object-cover object-[50%_58%] block min-h-[190px]"
-            />
-          </div>
-          <div className="md:col-span-7 p-6 sm:p-8 space-y-3">
-            <span
-              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[12px] font-bold"
-              style={{ backgroundColor: 'var(--brand-tint)', color: 'var(--brand-primary)' }}
-            >
-              <Sparkles size={13} aria-hidden="true" />
-              <span>{t('brand.subtitle')}</span>
-            </span>
+        <div className="flex flex-wrap items-center justify-between gap-3 pb-2 border-b" style={{ borderColor: 'var(--border-default)' }}>
+          <div>
             <h2
-              className="cg-display text-[24px] sm:text-[28px] font-extrabold tracking-tight"
+              className="cg-display text-[24px] sm:text-[26px] font-extrabold tracking-tight"
               style={{ color: 'var(--text-primary)' }}
             >
               {t('login.title')}
             </h2>
-            <p className="text-[15.5px] leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-              {t('login.subtitle')}
+            <p className="text-[14.5px] mt-0.5" style={{ color: 'var(--text-secondary)' }}>
+              {t('brand.subtitle')} • Local prototype
             </p>
-            {onSkip && (
-              <div className="pt-1">
-                <button
-                  type="button"
-                  onClick={onSkip}
-                  className="text-[14px] font-bold underline underline-offset-4 transition-colors"
-                  style={{ color: 'var(--brand-primary)' }}
-                >
-                  {t('nav.signIn')} later
-                </button>
-              </div>
-            )}
           </div>
+          {onSkip && (
+            <button
+              type="button"
+              onClick={onSkip}
+              className="cg-btn-secondary px-4 py-2 min-h-[42px] text-[14px]"
+            >
+              {t('nav.signIn')} later
+            </button>
+          )}
         </div>
 
         {/* Side-by-side: LOG IN box on LEFT, SIGN IN / REGISTER box on RIGHT */}
