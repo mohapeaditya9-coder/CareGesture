@@ -39,7 +39,7 @@
   --hero-subtext: #d6ede3;
   --hero-pill-bg: rgba(255, 255, 255, 0.14);
   --hero-pill-border: rgba(255, 255, 255, 0.28);
-  --hero-grid-line: rgba(255, 255, 255, 0.055);
+  --hero-grid-line: rgba(255, 255, 255, 0.085);
   --hero-shape-bg: rgba(255, 255, 255, 0.06);
   --hero-shape-border: rgba(255, 255, 255, 0.12);
   --hero-cta-shadow: 0 10px 26px rgba(6, 78, 59, 0.3);
@@ -204,13 +204,26 @@
 }
 
 /* --------------------------------------------------------------------------
- * Dark Green CareGesture Hero Banner with Animated Net Pattern
+ * Dark Green CareGesture Hero Banner with Crisp Sheet / Grid Pattern
  * -------------------------------------------------------------------------- */
 .cg-hero-banner {
   position: relative;
   overflow: hidden;
-  background: linear-gradient(130deg, var(--hero-grad-start) 0%, var(--hero-grad-mid) 48%, var(--hero-grad-end) 100%);
+  background: linear-gradient(125deg, var(--hero-grad-start) 0%, var(--hero-grad-mid) 46%, var(--hero-grad-end) 100%);
   color: var(--hero-text);
+}
+
+.cg-hero-banner::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image:
+    linear-gradient(to right, var(--hero-grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--hero-grid-line) 1px, transparent 1px);
+  background-size: 46px 46px;
+  mask-image: radial-gradient(ellipse 95% 95% at 50% 45%, black 60%, transparent 100%);
 }
 
 .cg-hero-banner::after {
@@ -220,41 +233,21 @@
   pointer-events: none;
   z-index: 0;
   background:
-    radial-gradient(circle at 80% 25%, rgba(52, 211, 153, 0.2), transparent 44%),
-    radial-gradient(circle at 12% 90%, rgba(16, 185, 129, 0.16), transparent 46%);
+    radial-gradient(circle at 82% 28%, rgba(52, 211, 153, 0.22), transparent 42%),
+    radial-gradient(circle at 12% 88%, rgba(16, 185, 129, 0.16), transparent 45%);
 }
 
-.cg-hand-pattern-layer {
-  position: absolute;
-  inset: -40px;
-  pointer-events: none;
-  z-index: 0;
-  opacity: 0.95;
-  animation: cgHandDrift 38s linear infinite;
+.cg-sheet-page {
+  background-image:
+    linear-gradient(to right, rgba(6, 78, 59, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(6, 78, 59, 0.035) 1px, transparent 1px);
+  background-size: 46px 46px;
 }
 
-.cg-hand-pattern-page {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 0;
-  opacity: 0.9;
-}
-
-[data-theme="dark"] .cg-hand-pattern-page svg g {
-  stroke: rgba(110, 231, 183, 0.055);
-}
-
-@keyframes cgHandDrift {
-  0% {
-    transform: translate3d(0, 0, 0);
-  }
-  50% {
-    transform: translate3d(-28px, -18px, 0);
-  }
-  100% {
-    transform: translate3d(0, 0, 0);
-  }
+[data-theme="dark"] .cg-sheet-page {
+  background-image:
+    linear-gradient(to right, rgba(110, 231, 183, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(110, 231, 183, 0.04) 1px, transparent 1px);
 }
 
 .cg-hero-pill {
@@ -516,8 +509,7 @@
   .cg-overdue-pulse,
   .cg-check-pop,
   .cg-skeleton,
-  .cg-float,
-  .cg-hand-pattern-layer {
+  .cg-float {
     animation: none !important;
   }
 

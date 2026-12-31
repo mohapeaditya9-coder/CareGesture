@@ -22,3 +22,11 @@ pnpm-debug.log*
 .idea/
 .DS_Store
 Thumbs.db
+
+# Python backend
+__pycache__/
+*.pyc
+backend/.venv/
+backend/venv/
+backend/data/
+backend/models/

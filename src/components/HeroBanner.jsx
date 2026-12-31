@@ -1,9 +1,8 @@
 import React from 'react'
-import { HandIconPatternBg } from './HandIconPatternBg'
 
 /**
  * HeroBanner — Original CareGesture Dark Green Header Band
- * Uses the repeating outline hand-gesture icon pattern over a deep dark green gradient.
+ * Uses the crisp subtle square sheet/grid pattern over a deep dark green gradient.
  */
 export function HeroBanner({
   eyebrow,
@@ -22,8 +21,6 @@ export function HeroBanner({
         compact ? 'py-7 sm:py-9' : 'py-10 sm:py-14 lg:py-16'
       }`}
     >
-      {/* Repeating outline hand-gesture icon pattern */}
-      <HandIconPatternBg variant="hero" />
 
       <div className="relative z-10 max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-8">
         <div

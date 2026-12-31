@@ -24,7 +24,6 @@ import {
   PanelLeftOpen,
 } from 'lucide-react'
 import { LANGUAGES } from '../data/translations'
-import { HandIconPatternBg } from './HandIconPatternBg'
 
 /**
  * 4 bottom navigation options:
@@ -585,8 +584,7 @@ export function Layout({
         )}
 
         {/* Main Content Column (Hero Banner + Page Body) */}
-        <div className="relative flex-1 min-w-0 flex flex-col">
-          <HandIconPatternBg variant="page" />
+        <div className="relative flex-1 min-w-0 flex flex-col cg-sheet-page">
           <div className="relative z-10">{hero}</div>
           <main
             id="main-content"
