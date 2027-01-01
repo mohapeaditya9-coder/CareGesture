@@ -439,9 +439,9 @@ export function Layout({
           boxShadow: 'var(--shadow-header)',
         }}
       >
-        <div className="w-full px-3 sm:px-5 h-[66px] flex items-center justify-between gap-3">
+        <div className="w-full px-2.5 sm:px-4 lg:px-5 h-[66px] flex items-center justify-between gap-2 lg:gap-3">
           {/* Left: Sidebar toggle + CareGesture Logo */}
-          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+          <div className="flex items-center gap-2 lg:gap-3 shrink-0">
             {/* Desktop sidebar collapse toggle */}
             <button
               type="button"
@@ -463,7 +463,7 @@ export function Layout({
               type="button"
               onClick={() => setMobileDrawerOpen(true)}
               aria-label="Open menu sidebar"
-              className="lg:hidden inline-flex w-10 h-10 rounded-xl border items-center justify-center shrink-0"
+              className="lg:hidden inline-flex w-9 h-9 sm:w-10 sm:h-10 rounded-xl border items-center justify-center shrink-0"
               style={{
                 backgroundColor: 'var(--bg-surface)',
                 borderColor: 'var(--border-default)',
@@ -476,7 +476,52 @@ export function Layout({
             <BrandLogo brandName={t('brand.name')} onClick={() => onNavigate('patient')} />
           </div>
 
-          {/* Right: Notification Bell shortcut + User Greeting */}
+          {/* Center (Laptop / Desktop >= 768px): Primary 4 options instead of bottom bar */}
+          <nav
+            className="hidden md:flex items-center gap-0.5 lg:gap-1.5 min-w-0 shrink-0"
+            aria-label="Primary navigation"
+          >
+            {BOTTOM_NAV_ITEMS.map(({ id, label, labelKey, Icon }) => {
+              const active = activeScreen === id
+              const showBadge = id === 'caregiver' && pendingCount > 0
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => onNavigate(id)}
+                  aria-current={active ? 'page' : undefined}
+                  className="relative inline-flex items-center gap-1 lg:gap-1.5 px-2 lg:px-3.5 py-2 rounded-xl text-[12.5px] lg:text-[13.5px] whitespace-nowrap transition-colors hover:bg-[var(--brand-tint)]"
+                  style={{
+                    color: active ? 'var(--brand-primary)' : 'var(--text-secondary)',
+                    backgroundColor: active ? 'var(--brand-tint)' : 'transparent',
+                    fontWeight: active ? 700 : 600,
+                  }}
+                >
+                  <Icon
+                    size={15}
+                    strokeWidth={active ? 2.4 : 2}
+                    aria-hidden="true"
+                  />
+                  <span>{labelKey ? t(labelKey) : label}</span>
+                  {showBadge && (
+                    <span
+                      className="min-w-[17px] h-[17px] px-1 rounded-full text-[10px] font-bold inline-flex items-center justify-center leading-none"
+                      style={{
+                        backgroundColor:
+                          overdueCount > 0 ? 'var(--status-overdue-border)' : 'var(--status-pending-border)',
+                        color: '#ffffff',
+                      }}
+                      aria-label={`${pendingCount} pending requests`}
+                    >
+                      {pendingCount}
+                    </span>
+                  )}
+                </button>
+              )
+            })}
+          </nav>
+
+          {/* Right: Notification Bell shortcut + Calibrate + User Greeting */}
           <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
@@ -510,7 +555,7 @@ export function Layout({
             <button
               type="button"
               onClick={onOpenCalibration}
-              className="hidden sm:inline-flex cg-btn-pill-cta items-center gap-1.5 px-3.5 py-2 min-h-[38px] text-[13px] whitespace-nowrap"
+              className="hidden lg:inline-flex cg-btn-pill-cta items-center gap-1.5 px-3.5 py-2 min-h-[38px] text-[13px] whitespace-nowrap"
             >
               <Sparkles size={14} aria-hidden="true" />
               <span>Calibrate</span>
@@ -524,7 +569,7 @@ export function Layout({
                   else setSidebarOpen(true)
                 }}
                 aria-label={`${t('nav.signedInAs')} ${session.name}`}
-                className="inline-flex items-center gap-2 p-1 pr-1 sm:pr-2.5 rounded-full border transition-colors hover:border-[var(--brand-primary)]"
+                className="inline-flex items-center gap-2 p-1 pr-1 xl:pr-2.5 rounded-full border transition-colors hover:border-[var(--brand-primary)]"
                 style={{
                   backgroundColor: 'var(--bg-surface)',
                   borderColor: 'var(--border-default)',
@@ -538,7 +583,7 @@ export function Layout({
                   {initials}
                 </span>
                 <span
-                  className="hidden sm:inline text-[13px] font-semibold max-w-[90px] truncate"
+                  className="hidden xl:inline text-[13px] font-semibold max-w-[90px] truncate"
                   style={{ color: 'var(--text-primary)' }}
                 >
                   {firstName}
@@ -554,7 +599,7 @@ export function Layout({
         {/* Desktop Persistent/Collapsible Left Sidebar */}
         {sidebarOpen && (
           <aside
-            className="hidden lg:block w-[264px] shrink-0 border-r sticky top-[66px] h-[calc(100vh-66px-72px)] overflow-hidden"
+            className="hidden lg:block w-[264px] shrink-0 border-r sticky top-[66px] h-[calc(100vh-66px)] overflow-hidden"
             style={{
               backgroundColor: 'var(--bg-surface)',
               borderColor: 'var(--border-default)',
@@ -591,16 +636,16 @@ export function Layout({
           <div className="relative z-10">{hero}</div>
           <main
             id="main-content"
-            className="relative z-10 flex-1 px-4 sm:px-6 lg:px-8 py-6 pb-28 max-w-[1320px] w-full mx-auto"
+            className="relative z-10 flex-1 px-4 sm:px-6 lg:px-8 py-6 pb-28 md:pb-8 max-w-[1320px] w-full mx-auto"
           >
             {children}
           </main>
         </div>
       </div>
 
-      {/* Fixed Bottom Navigation Bar — 4 items: Patient, Caregiver, History, Database */}
+      {/* Fixed Bottom Navigation Bar — Present on Mobile (< 768px), Absent on Laptop/Desktop */}
       <nav
-        className="fixed bottom-0 left-0 right-0 z-40 border-t"
+        className="md:hidden fixed bottom-0 left-0 right-0 z-40 border-t"
         style={{
           backgroundColor: 'var(--bg-surface)',
           borderColor: 'var(--border-default)',
