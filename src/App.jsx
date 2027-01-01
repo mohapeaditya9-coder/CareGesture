@@ -288,14 +288,76 @@ export default function App() {
 
   const handleAcknowledge = (reqId) => {
     const item = queue.find((r) => r.id === reqId)
-    if (!item) return
+    if (!item || item.status === 'acknowledged') return
 
     const displayText = t(`requests.${item.requestType}.text`)
     const ackedAt = new Date().toISOString()
+    const ackedBy =
+      session?.role === 'caregiver' ? `${session.name} (${session.id})` : 'Caregiver'
+
+    setQueue((prev) =>
+      prev.map((r) =>
+        r.id === reqId
+          ? {
+              ...r,
+              status: 'acknowledged',
+              acknowledgedAt: ackedAt,
+              acknowledgedBy: ackedBy,
+              wasOverdue: r.escalationLevel >= 2 || r.requestType === 'emergency',
+              escalationLevel: 0,
+            }
+          : r
+      )
+    )
+    if (emergencyAlert?.id === reqId) setEmergencyAlert(null)
+
+    addToast({
+      message: `${t('toasts.acked', { text: displayText })} — click Mark Done when finished.`,
+      variant: 'success',
+      actionLabel: t('toasts.undo'),
+      duration: 6000,
+      onAction: () => {
+        setQueue((prev) => prev.map((r) => (r.id === reqId ? item : r)))
+      },
+    })
+  }
+
+  const handleUndoAcknowledge = (reqId) => {
+    const item = queue.find((r) => r.id === reqId)
+    if (!item || item.status !== 'acknowledged') return
+    setQueue((prev) =>
+      prev.map((r) =>
+        r.id === reqId
+          ? {
+              ...r,
+              status: 'pending',
+              acknowledgedAt: undefined,
+              acknowledgedBy: undefined,
+              escalationLevel: item.wasOverdue ? 2 : 0,
+              wasOverdue: undefined,
+            }
+          : r
+      )
+    )
+  }
+
+  const handleCompleteRequest = (reqId) => {
+    const item = queue.find((r) => r.id === reqId)
+    if (!item) return
+
+    const displayText = t(`requests.${item.requestType}.text`)
+    const completedAt = new Date().toISOString()
+    const ackedAt = item.acknowledgedAt || completedAt
     const responseTimeSec = Math.max(
       1,
-      Math.round((Date.now() - new Date(item.createdAt).getTime()) / 1000)
+      Math.round((new Date(ackedAt).getTime() - new Date(item.createdAt).getTime()) / 1000)
     )
+    const roomLabel = item.acknowledgedBy
+      ? `${item.room} • ${item.acknowledgedBy}`
+      : session?.role === 'caregiver'
+        ? `${item.room} • ${session.name} (${session.id})`
+        : item.room
+
     const historyEntry = {
       id: `hist-${Date.now()}`,
       requestType: item.requestType,
@@ -303,12 +365,10 @@ export default function App() {
       source: item.source,
       createdAt: item.createdAt,
       acknowledgedAt: ackedAt,
+      completedAt,
       responseTimeSec,
-      status: item.escalationLevel >= 2 ? 'overdue' : 'acknowledged',
-      room:
-        session?.role === 'caregiver'
-          ? `${item.room} • ${session.name} (${session.id})`
-          : item.room,
+      status: item.wasOverdue || item.escalationLevel >= 2 ? 'overdue' : 'acknowledged',
+      room: roomLabel,
     }
 
     setQueue((prev) => prev.filter((r) => r.id !== reqId))
@@ -317,7 +377,7 @@ export default function App() {
     if (emergencyAlert?.id === reqId) setEmergencyAlert(null)
 
     addToast({
-      message: t('toasts.acked', { text: displayText }),
+      message: `Done: ${displayText}`,
       variant: 'success',
       actionLabel: t('toasts.undo'),
       duration: 7000,
@@ -353,15 +413,24 @@ export default function App() {
 
     const t1 = setTimeout(() => {
       setQueue((prev) =>
-        prev.map((r) => (r.id === reqId ? { ...r, escalationLevel: 1 } : r))
+        prev.map((r) =>
+          r.id === reqId && r.status !== 'acknowledged' ? { ...r, escalationLevel: 1 } : r
+        )
       )
     }, 3500)
 
     const t2 = setTimeout(() => {
+      let escalated = false
       setQueue((prev) =>
-        prev.map((r) => (r.id === reqId ? { ...r, escalationLevel: 2 } : r))
+        prev.map((r) => {
+          if (r.id === reqId && r.status !== 'acknowledged') {
+            escalated = true
+            return { ...r, escalationLevel: 2 }
+          }
+          return r
+        })
       )
-      speakText(`${t('status.overdue')}: ${waterText}`)
+      if (escalated) speakText(`${t('status.overdue')}: ${waterText}`)
     }, 7500)
 
     escalationTimersRef.current.push(t1, t2)
@@ -541,8 +610,8 @@ export default function App() {
     })
   }
 
-  const pendingCount = queue.length
-  const overdueCount = queue.filter((r) => r.escalationLevel >= 2).length
+  const pendingCount = queue.filter((r) => r.status !== 'acknowledged').length
+  const overdueCount = queue.filter((r) => r.status !== 'acknowledged' && r.escalationLevel >= 2).length
   const avgResponseSec = useMemo(() => {
     const valid = history.filter((h) => typeof h.responseTimeSec === 'number')
     if (!valid.length) return 42
@@ -795,6 +864,7 @@ export default function App() {
         {activeScreen === 'caregiver' && (
           <CaregiverDashboard
             queue={queue}
+            history={history}
             acknowledgedTodayCount={acknowledgedTodayCount}
             speechEnabled={speechEnabled}
             muted={muted}
@@ -812,6 +882,8 @@ export default function App() {
             }}
             onToggleMute={() => setMuted((m) => !m)}
             onAcknowledge={handleAcknowledge}
+            onUndoAcknowledge={handleUndoAcknowledge}
+            onComplete={handleCompleteRequest}
             onSimulateOverdue={handleSimulateOverdue}
             onSpeakText={speakText}
             tick={tick}

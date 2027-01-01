@@ -9,6 +9,8 @@ import {
   Zap,
   Loader2,
   Check,
+  CheckCheck,
+  RotateCcw,
 } from 'lucide-react'
 import { GestureIcon } from '../components/GestureIcons'
 import {
@@ -21,11 +23,13 @@ import { formatClockTime, formatRelativeTime } from '../data/mockData'
 
 /**
  * Screen 2: Caregiver Dashboard (Multilingual)
+ * Two-step workflow: Acknowledge (in progress) -> Mark Done (completed & archived).
  * BACKEND_HOOK: Subscribe to WebSocket / polling endpoint for live requests,
- * and POST /api/requests/{id}/acknowledge when the caregiver clicks Acknowledge.
+ * POST /api/requests/{id}/acknowledge, and POST /api/requests/{id}/complete.
  */
 export function CaregiverDashboard({
   queue,
+  history = [],
   acknowledgedTodayCount,
   speechEnabled,
   muted,
@@ -33,29 +37,46 @@ export function CaregiverDashboard({
   onToggleSpeech,
   onToggleMute,
   onAcknowledge,
+  onUndoAcknowledge,
+  onComplete,
   onSimulateOverdue,
   onSpeakText,
   tick,
 }) {
   const [isLoading, setIsLoading] = useState(false)
 
-  const pendingCount = queue.length
-  const overdueCount = queue.filter((r) => r.escalationLevel >= 2).length
-
-  const sortedQueue = useMemo(() => {
-    return [...queue].sort((a, b) => {
-      const aEmerg = a.requestType === 'emergency' ? 1 : 0
-      const bEmerg = b.requestType === 'emergency' ? 1 : 0
-      if (bEmerg !== aEmerg) return bEmerg - aEmerg
-      if (b.escalationLevel !== a.escalationLevel) {
-        return b.escalationLevel - a.escalationLevel
-      }
-      return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-    })
+  const pendingQueue = useMemo(() => {
+    return queue
+      .filter((r) => r.status !== 'acknowledged')
+      .sort((a, b) => {
+        const aEmerg = a.requestType === 'emergency' ? 1 : 0
+        const bEmerg = b.requestType === 'emergency' ? 1 : 0
+        if (bEmerg !== aEmerg) return bEmerg - aEmerg
+        if (b.escalationLevel !== a.escalationLevel) {
+          return b.escalationLevel - a.escalationLevel
+        }
+        return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+      })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [queue, tick])
 
-  const activeEmergencies = queue.filter((r) => r.requestType === 'emergency')
+  const acknowledgedQueue = useMemo(() => {
+    return queue
+      .filter((r) => r.status === 'acknowledged')
+      .sort((a, b) => {
+        return (
+          new Date(b.acknowledgedAt || b.createdAt).getTime() -
+          new Date(a.acknowledgedAt || a.createdAt).getTime()
+        )
+      })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [queue, tick])
+
+  const pendingCount = pendingQueue.length
+  const acknowledgedCount = acknowledgedQueue.length
+  const overdueCount = pendingQueue.filter((r) => r.escalationLevel >= 2).length
+  const activeEmergencies = pendingQueue.filter((r) => r.requestType === 'emergency')
+  const recentDone = history.slice(0, 3)
 
   return (
     <div className="space-y-6">
@@ -134,7 +155,7 @@ export function CaregiverDashboard({
         </div>
       </div>
 
-      <section className="grid grid-cols-1 sm:grid-cols-3 gap-4" aria-label={t('caregiver.title')}>
+      <section className="grid grid-cols-2 lg:grid-cols-4 gap-4" aria-label={t('caregiver.title')}>
         <div className="cg-card p-5 flex items-center gap-4">
           <div
             className="w-12 h-12 rounded-xl flex items-center justify-center shrink-0"
@@ -142,12 +163,41 @@ export function CaregiverDashboard({
           >
             <Clock size={24} strokeWidth={2.2} aria-hidden="true" />
           </div>
-          <div>
-            <p className="text-[15px] font-semibold" style={{ color: 'var(--text-secondary)' }}>
+          <div className="min-w-0">
+            <p className="text-[14px] font-semibold truncate" style={{ color: 'var(--text-secondary)' }}>
               {t('caregiver.pendingLabel')}
             </p>
-            <p className="text-[36px] font-bold leading-none mt-1 tabular-nums" style={{ color: 'var(--text-primary)' }}>
+            <p className="text-[32px] font-bold leading-none mt-1 tabular-nums" style={{ color: 'var(--text-primary)' }}>
               {pendingCount}
+            </p>
+          </div>
+        </div>
+
+        <div
+          className="cg-card p-5 flex items-center gap-4"
+          style={{
+            borderColor: acknowledgedCount > 0 ? 'var(--brand-accent)' : undefined,
+            borderWidth: acknowledgedCount > 0 ? '2px' : '1px',
+          }}
+        >
+          <div
+            className="w-12 h-12 rounded-xl flex items-center justify-center shrink-0"
+            style={{
+              backgroundColor: acknowledgedCount > 0 ? 'var(--brand-tint)' : 'var(--icon-chip-bg)',
+              color: acknowledgedCount > 0 ? 'var(--brand-primary)' : 'var(--icon-accent)',
+            }}
+          >
+            <Check size={24} strokeWidth={2.5} aria-hidden="true" />
+          </div>
+          <div className="min-w-0">
+            <p className="text-[14px] font-semibold truncate" style={{ color: 'var(--text-secondary)' }}>
+              Acknowledged
+            </p>
+            <p
+              className="text-[32px] font-bold leading-none mt-1 tabular-nums"
+              style={{ color: acknowledgedCount > 0 ? 'var(--brand-primary)' : 'var(--text-primary)' }}
+            >
+              {acknowledgedCount}
             </p>
           </div>
         </div>
@@ -155,15 +205,15 @@ export function CaregiverDashboard({
         <div className="cg-card p-5 flex items-center gap-4">
           <div
             className="w-12 h-12 rounded-xl flex items-center justify-center shrink-0"
-            style={{ backgroundColor: 'var(--icon-chip-bg)', color: 'var(--icon-accent)' }}
+            style={{ backgroundColor: 'var(--status-ack-bg)', color: 'var(--status-ack-fg)' }}
           >
-            <CheckCircle2 size={24} strokeWidth={2.2} aria-hidden="true" />
+            <CheckCheck size={24} strokeWidth={2.2} aria-hidden="true" />
           </div>
-          <div>
-            <p className="text-[15px] font-semibold" style={{ color: 'var(--text-secondary)' }}>
-              {t('caregiver.ackTodayLabel')}
+          <div className="min-w-0">
+            <p className="text-[14px] font-semibold truncate" style={{ color: 'var(--text-secondary)' }}>
+              Done today
             </p>
-            <p className="text-[36px] font-bold leading-none mt-1 tabular-nums" style={{ color: 'var(--text-primary)' }}>
+            <p className="text-[32px] font-bold leading-none mt-1 tabular-nums" style={{ color: 'var(--text-primary)' }}>
               {acknowledgedTodayCount}
             </p>
           </div>
@@ -185,12 +235,12 @@ export function CaregiverDashboard({
           >
             <AlertTriangle size={24} strokeWidth={2.2} aria-hidden="true" />
           </div>
-          <div>
-            <p className="text-[15px] font-semibold" style={{ color: 'var(--text-secondary)' }}>
+          <div className="min-w-0">
+            <p className="text-[14px] font-semibold truncate" style={{ color: 'var(--text-secondary)' }}>
               {t('caregiver.overdueLabel')}
             </p>
             <p
-              className="text-[36px] font-bold leading-none mt-1 tabular-nums"
+              className="text-[32px] font-bold leading-none mt-1 tabular-nums"
               style={{ color: overdueCount > 0 ? 'var(--status-overdue-fg)' : 'var(--text-primary)' }}
             >
               {overdueCount}
@@ -238,7 +288,7 @@ export function CaregiverDashboard({
           <SkeletonCard lines={3} />
           <SkeletonCard lines={3} />
         </div>
-      ) : sortedQueue.length === 0 ? (
+      ) : pendingQueue.length === 0 && acknowledgedQueue.length === 0 ? (
         <EmptyState
           icon={CheckCircle2}
           title={t('caregiver.emptyTitle')}
@@ -246,9 +296,23 @@ export function CaregiverDashboard({
           actionLabel={t('caregiver.emptyAction')}
           onAction={onSimulateOverdue}
         />
+      ) : pendingQueue.length === 0 ? (
+        <div
+          className="rounded-2xl border p-4 flex items-center gap-3"
+          style={{
+            backgroundColor: 'var(--status-ack-bg)',
+            borderColor: 'var(--status-ack-border)',
+            color: 'var(--status-ack-fg)',
+          }}
+        >
+          <CheckCircle2 size={22} className="shrink-0" aria-hidden="true" />
+          <p className="text-[15.5px] font-semibold">
+            No pending alerts. Tap <span className="font-bold">Mark Done</span> below once you have finished helping.
+          </p>
+        </div>
       ) : (
         <div className="space-y-4" aria-live="polite">
-          {sortedQueue.map((req) => {
+          {pendingQueue.map((req) => {
             const isEmergency = req.requestType === 'emergency'
             const level = req.escalationLevel || 0
             const isOverdue = isEmergency || level >= 2
@@ -355,6 +419,152 @@ export function CaregiverDashboard({
             )
           })}
         </div>
+      )}
+
+      {/* Step 2: Acknowledged requests waiting to be marked Done */}
+      {!isLoading && acknowledgedQueue.length > 0 && (
+        <section className="space-y-4" aria-labelledby="acknowledged-queue-heading">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2.5">
+              <h2
+                id="acknowledged-queue-heading"
+                className="text-[20px] font-bold"
+                style={{ color: 'var(--text-primary)' }}
+              >
+                Acknowledged • Mark when done
+              </h2>
+              <span
+                className="px-2.5 py-0.5 rounded-full text-[13px] font-bold tabular-nums"
+                style={{
+                  backgroundColor: 'var(--brand-tint)',
+                  color: 'var(--brand-primary)',
+                }}
+              >
+                {acknowledgedQueue.length}
+              </span>
+            </div>
+            <span className="text-[14px]" style={{ color: 'var(--text-muted)' }}>
+              Click Mark Done once you have helped the patient
+            </span>
+          </div>
+
+          <div className="space-y-3" aria-live="polite">
+            {acknowledgedQueue.map((req) => {
+              const displayText = t(`requests.${req.requestType}.text`)
+              return (
+                <article
+                  key={req.id}
+                  className="rounded-2xl border p-5 transition-all"
+                  style={{
+                    backgroundColor: 'var(--status-ack-bg)',
+                    borderColor: 'var(--status-ack-border)',
+                    borderLeftWidth: '6px',
+                    boxShadow: 'var(--shadow-card)',
+                  }}
+                >
+                  <div className="flex flex-col md:flex-row md:items-center gap-4">
+                    <div
+                      className="w-14 h-14 rounded-2xl flex items-center justify-center shrink-0"
+                      style={{
+                        backgroundColor: 'var(--bg-surface)',
+                        color: 'var(--brand-primary)',
+                        border: '1px solid var(--status-ack-border)',
+                      }}
+                    >
+                      <GestureIcon type={req.requestType} size={34} />
+                    </div>
+
+                    <div className="flex-1 min-w-0 space-y-1.5">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <StatusChip t={t} status="acknowledged" size="sm" />
+                        <SourceBadge t={t} source={req.source} />
+                        <span className="text-[14px] font-medium" style={{ color: 'var(--text-secondary)' }}>
+                          {req.room}
+                          {req.acknowledgedAt ? ` • Ack at ${formatClockTime(req.acknowledgedAt)}` : ''}
+                          {req.acknowledgedBy ? ` • ${req.acknowledgedBy}` : ''}
+                        </span>
+                      </div>
+                      <h3
+                        className="text-[20px] font-bold leading-snug"
+                        style={{ color: 'var(--text-primary)' }}
+                      >
+                        {displayText}
+                      </h3>
+                    </div>
+
+                    <div className="flex items-center gap-2.5 shrink-0">
+                      {onUndoAcknowledge && (
+                        <button
+                          type="button"
+                          onClick={() => onUndoAcknowledge(req.id)}
+                          className="cg-btn-secondary inline-flex items-center justify-center gap-1.5 px-4 py-2.5 min-h-[48px] text-[15px] whitespace-nowrap"
+                          title="Move back to pending queue"
+                        >
+                          <RotateCcw size={16} aria-hidden="true" />
+                          <span>Undo</span>
+                        </button>
+                      )}
+                      {onComplete && (
+                        <button
+                          type="button"
+                          onClick={() => onComplete(req.id)}
+                          className="cg-btn-primary cg-icon-glow flex-1 md:flex-none inline-flex items-center justify-center gap-2 px-6 py-2.5 min-h-[48px] text-[16.5px] whitespace-nowrap"
+                        >
+                          <CheckCheck size={19} strokeWidth={2.5} aria-hidden="true" />
+                          <span>Mark Done</span>
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                </article>
+              )
+            })}
+          </div>
+        </section>
+      )}
+
+      {/* Recently completed confirmation strip */}
+      {!isLoading && recentDone.length > 0 && (
+        <section className="cg-card-subtle p-4 space-y-3" aria-label="Recently completed requests">
+          <div className="flex items-center justify-between gap-2">
+            <h3
+              className="text-[14px] font-bold uppercase tracking-[0.08em]"
+              style={{ color: 'var(--text-secondary)' }}
+            >
+              Recently Done
+            </h3>
+            <span className="text-[13px] font-medium" style={{ color: 'var(--text-muted)' }}>
+              Latest {recentDone.length}
+            </span>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+            {recentDone.map((item) => (
+              <div
+                key={item.id}
+                className="rounded-xl border px-3.5 py-2.5 flex items-center gap-2.5"
+                style={{
+                  backgroundColor: 'var(--bg-surface)',
+                  borderColor: 'var(--border-default)',
+                }}
+              >
+                <span
+                  className="w-7 h-7 rounded-full flex items-center justify-center shrink-0"
+                  style={{ backgroundColor: 'var(--status-ack-bg)', color: 'var(--status-ack-fg)' }}
+                >
+                  <CheckCheck size={15} strokeWidth={2.4} aria-hidden="true" />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="text-[13.5px] font-semibold truncate" style={{ color: 'var(--text-primary)' }}>
+                    {t(`requests.${item.requestType}.text`)}
+                  </p>
+                  <p className="text-[12px] truncate" style={{ color: 'var(--text-muted)' }}>
+                    Done • {formatClockTime(item.completedAt || item.acknowledgedAt || item.createdAt)}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
       )}
 
       <div

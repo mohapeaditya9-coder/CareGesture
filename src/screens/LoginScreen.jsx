@@ -575,11 +575,12 @@ export function LoginScreen({
                   setTab('patient')
                   setSignInError('')
                 }}
-                className="flex items-center justify-center gap-2 py-3 px-3 rounded-xl text-[15.5px] font-bold min-h-[50px] transition-all"
+                className={`flex items-center justify-center gap-2 py-3 px-3 rounded-xl text-[15.5px] font-bold min-h-[50px] transition-all ${
+                  tab === 'patient' ? 'cg-icon-glow' : ''
+                }`}
                 style={{
                   backgroundColor: tab === 'patient' ? 'var(--bg-surface)' : 'transparent',
                   color: tab === 'patient' ? 'var(--brand-primary)' : 'var(--text-secondary)',
-                  boxShadow: tab === 'patient' ? 'var(--shadow-card)' : 'none',
                 }}
               >
                 <UserCheck size={19} aria-hidden="true" />
@@ -593,11 +594,12 @@ export function LoginScreen({
                   setTab('caregiver')
                   setSignInError('')
                 }}
-                className="flex items-center justify-center gap-2 py-3 px-3 rounded-xl text-[15.5px] font-bold min-h-[50px] transition-all"
+                className={`flex items-center justify-center gap-2 py-3 px-3 rounded-xl text-[15.5px] font-bold min-h-[50px] transition-all ${
+                  tab === 'caregiver' ? 'cg-icon-glow' : ''
+                }`}
                 style={{
                   backgroundColor: tab === 'caregiver' ? 'var(--bg-surface)' : 'transparent',
                   color: tab === 'caregiver' ? 'var(--brand-primary)' : 'var(--text-secondary)',
-                  boxShadow: tab === 'caregiver' ? 'var(--shadow-card)' : 'none',
                 }}
               >
                 <HeartHandshake size={19} aria-hidden="true" />

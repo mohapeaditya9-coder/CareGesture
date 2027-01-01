@@ -267,7 +267,9 @@ export function Layout({
                 setMobileDrawerOpen(false)
               }}
               aria-pressed={role === 'patient'}
-              className="inline-flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-lg text-[13px] font-semibold transition-colors"
+              className={`inline-flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-lg text-[13px] font-semibold transition-all ${
+                role === 'patient' ? 'cg-icon-glow' : ''
+              }`}
               style={{
                 backgroundColor: role === 'patient' ? 'var(--brand-primary)' : 'transparent',
                 color: role === 'patient' ? 'var(--brand-primary-fg)' : 'var(--text-secondary)',
@@ -283,7 +285,9 @@ export function Layout({
                 setMobileDrawerOpen(false)
               }}
               aria-pressed={role === 'caregiver'}
-              className="inline-flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-lg text-[13px] font-semibold transition-colors"
+              className={`inline-flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-lg text-[13px] font-semibold transition-all ${
+                role === 'caregiver' ? 'cg-icon-glow' : ''
+              }`}
               style={{
                 backgroundColor: role === 'caregiver' ? 'var(--brand-primary)' : 'transparent',
                 color: role === 'caregiver' ? 'var(--brand-primary-fg)' : 'var(--text-secondary)',
